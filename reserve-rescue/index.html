@@ -7,7 +7,7 @@
 <link rel="icon" href="/brand/actaseal-favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <title>Shopify Payments is holding your payouts. Build the appeal. &middot; ActaSeal</title>
-<link rel="stylesheet" href="../css/base.css?v=20261106c">
+<link rel="stylesheet" href="../css/base.css?v=20261130">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="ActaSeal">
 <meta property="og:title" content="Shopify Payments is holding your payouts. Build the appeal.">
@@ -235,7 +235,8 @@
     L.push("");
     L.push("Hello Shopify Payments team,");
     L.push("");
-    var first = "I am writing about " + k[0] + " " + (store || "our store") + (date(f.started) !== null ? ", which started on " + str(f.started) : "") + ".";
+    var first = "I am writing about " + k[0] + " " + (store || "our store") + (date(f.started) !== null ? ", which started on " + str(f.started) : "");
+    first = first.replace(/\.+$/, "") + ".";
     if (c.amount) first += " The amount held now is " + c.amount + ".";
     if (num(f.reservePct) > 0 && num(f.reservePct) <= 100 && f.kind !== "hold" && f.kind !== "disabled") first += " The reserve takes " + num(f.reservePct) + " percent of each payout.";
     L.push(first);

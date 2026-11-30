@@ -130,3 +130,9 @@ def test_review_findings_stay_fixed():
     assert "delivery confirmations" not in empty and "supplier invoices" not in empty
     assert "0 percent" not in small and "1 day ago" in small and "1 days" not in small
     assert "set out the reserve terms" not in disabled["follow"][0][1]
+
+
+def test_store_name_ending_in_a_period_gets_one_period():
+    """'Neel Leather Co.' used to end the first line with '..'."""
+    src = PAGE.read_text(encoding="utf-8")
+    assert 'first = first.replace(/\\.+$/, "") + ".";' in src

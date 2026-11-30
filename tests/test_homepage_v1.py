@@ -11,7 +11,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 PAGE = ROOT / "index.html"
-HEADLINE = "Shopify Payments is holding your money. Ask for it back properly."
+HEADLINE = "Shopify Payments is holding your money. Here is how to ask for it back."
 NAV = ["Payout on hold?", "Check refunds", "Price", "Security", "Write to us"]
 NAV_HREFS = ["/reserve-rescue/", "/refund-audit/", "/price/", "/security/", "mailto:sales@actaseal.com"]
 ALLOWED_PHRASES = ("Verify a receipt",)
@@ -63,6 +63,8 @@ def test_the_sample_letter_is_marked_made_up_and_matches_the_tool():
     assert "(cb / orders * 100).toFixed(2)" in tool and "(tracked / orders * 100).toFixed(1)" in tool
     assert f"{3 / 742 * 100:.2f}" == "0.40" and f"{731 / 742 * 100:.1f}" == "98.5"
     assert "0.40 percent" in flat_hero and "(98.5 percent)" in flat_hero
+    assert ("Attached: our orders for the period with tracking numbers, delivery confirmations, the list of "
+            "disputes with their outcomes and our refund policy as shown at checkout.") in flat_hero
 
 
 def test_nav_is_product_verify_pilot_security_contact_on_every_page_with_a_header():
