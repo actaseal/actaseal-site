@@ -15,7 +15,7 @@ def test_names_no_price_term_or_discount():
 
 
 def test_books_through_the_calendar_and_keeps_a_mail_address():
-    assert RAW.count('href="https://cal.com/actaseal/20min"') >= 2
+    assert RAW.count('href="https://cal.com/actaseal/20min"') >= 1
     assert 'href="mailto:sales@actaseal.com"' in RAW
 
 

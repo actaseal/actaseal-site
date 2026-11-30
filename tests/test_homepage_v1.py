@@ -1,4 +1,5 @@
-"""The homepage is written for a buyer: one headline, one outcome, two ways forward, nothing about how the
+"""2026-11-30: leads with the Shopify payout-hold appeal; the refund check is second.
+The homepage is written for a spender: one headline, one outcome, two ways forward, nothing about how the
 product is built, and nothing that belongs to a standards audience.
 
 One phrase carries product words because it is the name of an action: the nav entry "Verify a receipt". Everything else on the page keeps the buyer vocabulary.
@@ -10,9 +11,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 PAGE = ROOT / "index.html"
-HEADLINE = "Find the refunds that broke your rules, and the money they cost."
-NAV = ["Check refunds", "GST credit notes", "Full audit", "Price", "Security", "Book a call"]
-NAV_HREFS = ["/refund-audit/", "/gst-credit-notes/", "/refunds/", "/price/", "/security/", "https://cal.com/actaseal/20min"]
+HEADLINE = "Shopify Payments is holding your money. Ask for it back properly."
+NAV = ["Payout on hold?", "Check refunds", "Price", "Security", "Write to us"]
+NAV_HREFS = ["/reserve-rescue/", "/refund-audit/", "/price/", "/security/", "mailto:sales@actaseal.com"]
 ALLOWED_PHRASES = ("Verify a receipt",)
 BUYER_ZONE_BANNED = ("receipt", "signed", "verif", "ledger", "offline", "policy version", "gateway", "tamper",
                      "hash", "ed25519", "docker", "self-hosted", "air-gapped", "open-source", "apache", "api key")
@@ -31,7 +32,7 @@ def text(fragment: str) -> str:
 
 def test_the_headline_is_the_agreed_wording_and_the_only_h1():
     assert [text(h) for h in re.findall(r"<h1\b[^>]*>(.*?)</h1>", raw(), flags=re.S)] == [HEADLINE]
-    assert HEADLINE in html.unescape(re.search(r"<title>(.*?)</title>", raw(), flags=re.S).group(1)) or "show proof" in raw()
+    assert "Shopify Payments is holding your money" in html.unescape(re.search(r"<title>(.*?)</title>", raw(), flags=re.S).group(1))
 
 
 def test_there_is_no_banner_and_no_deadline_on_the_homepage():
@@ -40,17 +41,28 @@ def test_there_is_no_banner_and_no_deadline_on_the_homepage():
 
 
 def test_one_primary_and_one_secondary_call_in_the_first_section():
-    hero = re.search(r'<section id="what">.*?</section>', raw(), flags=re.S).group(0)
-    primary = re.search(r'<a class="cta-line" href="/refund-audit/">\s*Check your refunds now\s*</a>', hero)
-    secondary = re.search(r'<a class="cta-secondary" href="/refunds/">\s*Have us run the audit\s*</a>', hero)
+    hero = re.search(r'<section id="what"[^>]*>.*?</section>', raw(), flags=re.S).group(0)
+    primary = re.search(r'<a class="cta-line" href="/reserve-rescue/">\s*Write my appeal\s*</a>', hero)
+    secondary = re.search(r'<a class="cta-secondary" href="/refund-audit/">\s*Check my refunds instead\s*</a>', hero)
     assert primary and secondary
-    assert hero.index("Check your refunds now") < hero.index("Have us run the audit")
-    assert 'href="https://verify.actaseal.com/browser/"' in hero
+    assert hero.index("Write my appeal") < hero.index("Check my refunds instead")
     assert len(re.findall(r'class="cta-line"', raw())) == 1
 
 
-def test_the_customer_needs_nothing_from_us_either():
-    assert "They do not need your account, your software, your word or ours." in text(raw())
+def test_the_sample_letter_is_marked_made_up_and_matches_the_tool():
+    hero = re.search(r'<section id="what"[^>]*>.*?</section>', raw(), flags=re.S).group(0)
+    assert "made-up store" in hero
+    tool = (ROOT / "reserve-rescue" / "index.html").read_text(encoding="utf-8")
+    flat_hero = re.sub(r"\s+", " ", html.unescape(hero))
+    for line in ("Subject: Request to release held funds", "Hello Shopify Payments team,",
+                 "Our record for the last 90 days:", "We are asking for:",
+                 "2. If a full release is not possible, a written schedule for a partial or staged release."):
+        assert line in tool, line
+        assert line in flat_hero, line
+    # the sample numbers follow the tool's own rounding: toFixed(2) for the rate, toFixed(1) for tracking
+    assert "(cb / orders * 100).toFixed(2)" in tool and "(tracked / orders * 100).toFixed(1)" in tool
+    assert f"{3 / 742 * 100:.2f}" == "0.40" and f"{731 / 742 * 100:.1f}" == "98.5"
+    assert "0.40 percent" in flat_hero and "(98.5 percent)" in flat_hero
 
 
 def test_nav_is_product_verify_pilot_security_contact_on_every_page_with_a_header():
@@ -91,13 +103,14 @@ def test_the_homepage_runs_no_script_and_prints_no_regulation_dates():
     assert not re.search(r"\b\d{1,2} (?:January|February|March|April|May|June|July|August|September|October|November|December) \d{4}\b", text(raw()))
 
 
-def test_the_homepage_says_who_it_is_for_and_links_the_regulatory_notes_without_dates():
+def test_the_homepage_says_who_it_is_for_and_links_the_reserve_answers():
     main = re.search(r"<main\b.*?</main>", raw(), flags=re.S).group(0)
-    assert "For D2C and e-commerce brands, quick commerce and fintechs that issue refunds, by people or by AI agents." in text(main)
-    why = re.search(r'<section id="why-now">.*?</section>', main, flags=re.S).group(0)
-    for note in ("rbi-ai-cyber-threats-advisory", "ecommerce-rules-accepted-refunds", "gst-credit-notes-30-november"):
+    assert "For D2C and e-commerce brands, quick commerce and fintechs" in text(main)
+    qs = re.search(r'<section id="questions">.*?</section>', main, flags=re.S).group(0)
+    for note in ("shopify-payments-reserve-120-days", "shopify-payouts-on-hold-while-we-review-your-account",
+                 "shopify-reserve-expired-funds-not-received"):
         href = f"/notes/{note}.html"
-        assert f'href="{href}"' in why and (ROOT / href.lstrip("/")).is_file(), note
+        assert f'href="{href}"' in qs and (ROOT / href.lstrip("/")).is_file(), note
 
 
 def test_the_nav_shows_no_count_or_badge():
@@ -107,17 +120,21 @@ def test_the_nav_shows_no_count_or_badge():
         assert "nav-count" not in nav and "nav-new" not in nav, page
 
 
-def test_the_first_section_points_a_refund_team_at_the_audit():
-    hero = re.search(r'<section id="what">.*?</section>', raw(), flags=re.S).group(0)
-    assert 'href="/refunds/"' in hero and "refund" in text(hero).lower()
-    pilot = re.search(r'<section id="pilot">.*?</section>', raw(), flags=re.S).group(0)
-    assert "Start with a refund audit" in pilot and 'href="/refunds/"' in pilot and 'href="/pilot/"' in pilot
+def test_refund_teams_still_reach_the_check_and_the_audit():
+    sec = re.search(r'<section id="refunds">.*?</section>', raw(), flags=re.S).group(0)
+    assert 'href="/refund-audit/"' in sec and 'href="/refunds/"' in sec
 
 
 def test_the_homepage_does_not_lead_with_banks_and_has_a_door_for_agent_builders():
-    hero = re.search(r'<section id="what">.*?</section>', raw(), flags=re.S).group(0)
+    hero = re.search(r'<section id="what"[^>]*>.*?</section>', raw(), flags=re.S).group(0)
     assert "banks" not in text(hero).lower()
     builders = re.search(r'<section id="builders">.*?</section>', raw(), flags=re.S).group(0)
-    assert "mailto:sales@actaseal.com" in builders
-    why = re.search(r'<section id="why-now">.*?</section>', raw(), flags=re.S).group(0)
-    assert len(re.findall(r"<li>", why)) <= 3
+    assert "mailto:sales@actaseal.com" in builders and 'href="/pilot/"' in builders
+
+
+def test_no_ai_template_phrasing_on_the_homepage():
+    """The old page read as machine-written: "So ..." benefit lines, "X, not Y" contrasts, icon cards."""
+    main = text(re.search(r"<main\b.*?</main>", raw(), flags=re.S).group(0))
+    assert "step-outcome" not in raw() and "step-icon" not in raw()
+    assert not re.search(r"\bSo (a|when|your)\b", main)
+    assert not re.search(r", not [a-z]+( [a-z]+)?\.", main)

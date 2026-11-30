@@ -15,18 +15,13 @@ def page(rel):
 
 def test_homepage_sections_follow_the_buyer_journey():
     ids = re.findall(r'<section id="([\w-]+)"', page("index.html"))
-    assert ids == ["what", "sample-result", "product", "pilot", "check", "builders", "proof", "why-now", "book"]
+    assert ids == ["what", "how", "questions", "refunds", "builders", "who"]
 
 
-def test_the_check_section_sends_the_reader_to_a_sample_record_and_says_where_data_stays():
-    check = re.search(r'<section id="check".*?</section>', page("index.html"), re.S).group(0)
-    assert 'href="https://verify.actaseal.com/browser/"' in check
-    assert "Your payment data does not leave your environment." in check
-
-
-def test_the_easy_start_is_a_three_step_ladder():
-    pilot = re.search(r'<section id="pilot".*?</section>', page("index.html"), re.S).group(0)
-    assert len(re.findall(r'<li class="ladder-step">', pilot)) == 3
+def test_the_how_section_says_what_to_have_ready_and_that_nothing_is_sent():
+    how = re.search(r'<section id="how".*?</section>', page("index.html"), re.S).group(0)
+    assert len(re.findall(r"<li>", how)) == 3
+    assert "Nothing is sent to Shopify for you" in how
 
 
 def test_the_homepage_moves_with_css_only_and_respects_reduced_motion():

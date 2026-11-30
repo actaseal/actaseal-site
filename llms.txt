@@ -8,6 +8,7 @@
 - Food delivery and quick commerce companies with high refund volume
 - Payment and fintech companies running agent-initiated refunds and payouts
 - Companies that build AI support or payment agents for brands
+- Shopify stores whose Shopify Payments payouts are held by a reserve or an account hold (free appeal builder: https://actaseal.com/reserve-rescue/)
 
 ## Questions it answers
 

@@ -18,10 +18,6 @@ def text(s):
     return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", s))
 
 
-def test_each_homepage_benefit_ends_in_an_outcome():
-    outcomes = re.findall(r'<p class="step-outcome">(.*?)</p>', page("index.html"), re.S)
-    assert len(outcomes) == 3 and all(o.strip().startswith("So ") for o in outcomes)
-
 
 def test_the_homepage_names_a_use_for_each_buyer():
     t = text(page("index.html"))
@@ -29,9 +25,9 @@ def test_the_homepage_names_a_use_for_each_buyer():
         assert use in t, use
 
 
-def test_a_mobile_bar_points_at_the_refund_audit_without_script():
+def test_a_mobile_bar_points_at_the_appeal_tool_without_script():
     src = page("index.html")
-    assert re.search(r'<div class="sticky-cta"><a href="/refund-audit/">Check your refunds now</a></div>', src)
+    assert re.search(r'<div class="sticky-cta"><a href="/reserve-rescue/">Write my appeal</a></div>', src)
     assert "<script" not in re.sub(r'<script type="application/ld\+json">.*?</script>', "", src, flags=re.S).lower()
     css = page("css/base.css")
     assert ".sticky-cta" in css and "position: sticky" in css
