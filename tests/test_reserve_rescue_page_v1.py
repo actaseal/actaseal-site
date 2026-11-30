@@ -136,3 +136,12 @@ def test_store_name_ending_in_a_period_gets_one_period():
     """'Neel Leather Co.' used to end the first line with '..'."""
     src = PAGE.read_text(encoding="utf-8")
     assert 'first = first.replace(/\\.+$/, "") + ".";' in src
+
+
+def test_free_read_through_is_an_opt_in_mail_link_only():
+    src = PAGE.read_text(encoding="utf-8")
+    assert 'mail.href = "mailto:sales@actaseal.com?subject="' in src and "encodeURIComponent(body)" in src
+    assert "Array.from(body)" in src and "chars.slice(0, 1800)" in src
+    for banned in ("fetch(", "XMLHttpRequest", "sendBeacon", "WebSocket", "<form action"):
+        assert banned not in src, banned
+    assert "Nothing you type is sent anywhere unless you choose to email it to us" in src

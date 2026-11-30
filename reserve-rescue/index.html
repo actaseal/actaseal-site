@@ -53,7 +53,7 @@
   Type the facts from the email you got and from your own store. You get a ready appeal letter, a one-page record,
   the files to attach and the dates to follow up.</p>
 
-  <p>Everything runs in your browser. Nothing you type is sent anywhere, and there is no signup.
+  <p>Everything runs in your browser. Nothing you type is sent anywhere unless you choose to email it to us, and there is no signup.
   Leave a box empty if you do not know it; the letter leaves that line out.</p>
 
   <form id="rr-form">
@@ -341,6 +341,19 @@
       } else { btn.textContent = "Select the text and copy it"; }
     });
     out.appendChild(el("p")).appendChild(btn);
+    // Optional, opt-in: opens the reader's own mail app with the letter filled in.
+    // Nothing is sent unless they press send there. Kept short: long mailto links break in some mail apps.
+    var review = el("p");
+    var mail = el("a", "Email it to us for a free read-through before you send it to Shopify");
+    var body = "Please read my appeal before I send it.\n\n" + text;
+    var chars = Array.from(body);  // whole characters, so an emoji is never cut in half
+    if (chars.length > 1800) body = chars.slice(0, 1800).join("") + "\n[cut here: paste the rest]";
+    mail.href = "mailto:sales@actaseal.com?subject=" + encodeURIComponent("Read my payout appeal") +
+      "&body=" + encodeURIComponent(body);
+    mail.id = "rr-review";
+    review.appendChild(mail);
+    review.appendChild(document.createTextNode(" We read it and reply. Remove anything you would rather not share first."));
+    out.appendChild(review);
     if (p.summary.length) { out.appendChild(el("h2", "Your one-page record")); out.appendChild(list(p.summary)); }
     out.appendChild(el("h2", "Files to attach")); out.appendChild(list(p.attach));
     out.appendChild(el("h2", "When to follow up")); out.appendChild(list(p.follow, function (x) { return x[0] + ": " + x[1]; }));
