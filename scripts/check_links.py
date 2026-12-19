@@ -102,7 +102,8 @@ ID_RE = re.compile(r'''\bid=["']([^"']+)["']''')
 
 
 def find_html_files() -> list[Path]:
-    return sorted(REPO_ROOT.rglob("*.html"))
+    # playground/ holds private, password-locked pages, not part of the public site
+    return sorted(p for p in REPO_ROOT.rglob("*.html") if "playground" not in p.relative_to(REPO_ROOT).parts)
 
 
 def resolve_internal(link: str, source: Path) -> bool:

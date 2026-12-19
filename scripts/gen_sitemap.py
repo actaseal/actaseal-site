@@ -10,7 +10,7 @@ import subprocess
 
 BASE = "https://actaseal.com"
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-SKIP_DIRS = {"tests", "scripts", "node_modules", ".git", "trust/bundle"}
+SKIP_DIRS = {"tests", "scripts", "node_modules", ".git", "trust/bundle", "playground"}
 
 
 def pages():

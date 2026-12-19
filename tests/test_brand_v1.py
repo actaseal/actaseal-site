@@ -10,7 +10,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 import os
 KIT = Path(os.environ.get("ACTASEAL_BRAND_KIT", str(Path.home() / "a/active_code/brand/final")))
-SKIP = {"tests", "scripts", ".git", ".hypothesis"}
+SKIP = {"tests", "scripts", ".git", ".hypothesis", "playground"}
 ICON_BLOCK = (
     '<link rel="icon" href="/favicon.ico" sizes="any">',
     '<link rel="icon" href="/brand/actaseal-favicon.svg" type="image/svg+xml">',
