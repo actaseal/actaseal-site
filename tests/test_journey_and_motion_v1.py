@@ -13,17 +13,6 @@ def page(rel):
     return (ROOT / rel).read_text(encoding="utf-8")
 
 
-def test_homepage_sections_follow_the_buyer_journey():
-    ids = re.findall(r'<section id="([\w-]+)"', page("index.html"))
-    assert ids == ["what", "how", "questions", "refunds", "builders", "who"]
-
-
-def test_the_how_section_says_what_to_have_ready_and_that_nothing_is_sent():
-    how = re.search(r'<section id="how".*?</section>', page("index.html"), re.S).group(0)
-    assert len(re.findall(r"<li>", how)) == 3
-    assert "Nothing is sent to Shopify for you" in how
-
-
 def test_the_homepage_moves_with_css_only_and_respects_reduced_motion():
     src, css = page("index.html"), page("css/base.css")
     assert "<script" not in re.sub(r'<script type="application/ld\+json">.*?</script>', "", src, flags=re.S).lower()

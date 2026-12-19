@@ -18,12 +18,6 @@ def _script() -> str:
     return re.search(r"<script>(.*?)</script>", PAGE.read_text(encoding="utf-8"), re.S).group(1)
 
 
-def test_page_is_listed_for_answer_engines_and_sitemap():
-    assert PAGE.is_file()
-    assert URL in (ROOT / "llms.txt").read_text(encoding="utf-8")
-    assert URL in (ROOT / "sitemap.xml").read_text(encoding="utf-8")
-
-
 def test_page_sends_nothing_and_loads_nothing_external():
     raw = PAGE.read_text(encoding="utf-8")
     js = _script()

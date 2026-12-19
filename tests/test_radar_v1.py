@@ -53,12 +53,6 @@ def test_filters_for_region_and_status():
         "all", "In force", "Coming", "Draft", "Guidance", "Signal"]
 
 
-def test_reachable_from_notes_and_homepage_and_sitemap():
-    assert 'href="/radar/"' in (ROOT / "notes" / "index.html").read_text(encoding="utf-8")
-    assert 'href="/radar/"' in (ROOT / "index.html").read_text(encoding="utf-8")
-    assert "https://actaseal.com/radar/" in (ROOT / "sitemap.xml").read_text(encoding="utf-8")
-
-
 def test_no_product_vocabulary_on_the_radar():
     low = re.sub(r"<[^>]+>", " ", RADAR.read_text(encoding="utf-8")).lower()
     for word in ("receipt", "signed", "ledger", "offline", "gateway", "tamper", "attest"):

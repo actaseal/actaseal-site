@@ -19,20 +19,6 @@ def text(s):
 
 
 
-def test_the_homepage_names_a_use_for_each_buyer():
-    t = text(page("index.html"))
-    for use in ("D2C and e-commerce brands", "quick commerce", "fintechs", "the companies that build those agents"):
-        assert use in t, use
-
-
-def test_a_mobile_bar_points_at_the_appeal_tool_without_script():
-    src = page("index.html")
-    assert re.search(r'<div class="sticky-cta"><a href="/reserve-rescue/">Write my appeal</a></div>', src)
-    assert "<script" not in re.sub(r'<script type="application/ld\+json">.*?</script>', "", src, flags=re.S).lower()
-    css = page("css/base.css")
-    assert ".sticky-cta" in css and "position: sticky" in css
-
-
 def test_the_refund_page_shows_an_example_report_marked_as_made_up():
     src = page("refunds/index.html")
     assert "made-up refunds" in text(src)

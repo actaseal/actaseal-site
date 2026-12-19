@@ -18,6 +18,8 @@ def pages():
         rel = p.relative_to(ROOT).as_posix()
         if any(rel == d or rel.startswith(d + "/") for d in SKIP_DIRS):
             continue
+        if 'name="robots" content="noindex"' in p.read_text(encoding="utf-8"):
+            continue
         yield rel
 
 

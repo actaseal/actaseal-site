@@ -122,15 +122,6 @@ def test_the_page_runs_no_script_and_loads_nothing_external(name):
     assert f'<meta property="og:url" content="{canon}">' in src
 
 
-@pytest.mark.parametrize("name", PAGES)
-def test_the_page_is_listed_for_answer_engines_sitemap_and_notes(name):
-    url = "https://actaseal.com/notes/" + name
-    assert url in (ROOT / "llms.txt").read_text(encoding="utf-8")
-    assert f"<loc>{url}</loc>" in (ROOT / "sitemap.xml").read_text(encoding="utf-8")
-    assert name in (ROOT / "notes" / "index.html").read_text(encoding="utf-8")
-    assert f'rel="canonical" href="{url}"' in _src(name)
-
-
 def _lede_ok(src):
     after = src.split("</h1>", 1)[1].lstrip()
     m = re.match(r'<p class="lede">(.*?)</p>', after, re.S)

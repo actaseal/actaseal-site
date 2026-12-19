@@ -1,0 +1,65 @@
+"""Homepage for the s.63(4) wedge: one story, law facts labelled, no price, no call link, no AI-file links."""
+import html, re
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+SRC = (ROOT / "index.html").read_text(encoding="utf-8")
+
+
+def text(s):
+    s = re.sub(r"<(script|style)\b.*?</\1>", " ", s, flags=re.S)
+    return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", s))).strip()
+
+
+def test_one_h1_about_the_certificate():
+    h1 = re.findall(r"<h1[^>]*>(.*?)</h1>", SRC, flags=re.S)
+    assert len(h1) == 1 and "certificate" in text(h1[0]).lower()
+
+
+def test_law_section_labels_binding_law_and_cites_the_judgment():
+    law = re.search(r'<section id="law">(.*?)</section>', SRC, flags=re.S).group(1)
+    t = text(law)
+    assert t.count("Binding law.") == 2
+    assert "Section 63(4)" in t and "599 of 2026" in t and "22 May 2026" in t
+    assert "not legal advice" in t
+
+
+def test_no_old_wedge_price_or_call_on_homepage():
+    t = text(SRC).lower()
+    for w in ["shopify", "payout", "refund", "price", "cal.com", "20-min", "book a"]:
+        assert w not in t and w not in SRC.lower(), w
+
+
+def test_no_strategy_words_in_buyer_zone():
+    t = text(SRC).lower()
+    for w in ["gateway", "ledger entry", "cryptographic", "immutable", "verifier", "seal it", "our method"]:
+        assert w not in t, w
+
+
+def test_every_page_with_a_header_has_the_new_nav_and_no_ai_file_links_in_footer():
+    for p in ROOT.rglob("*.html"):
+        rel = p.relative_to(ROOT).as_posix()
+        if rel.startswith(("tests/", "scripts/", "playground/")):
+            continue
+        s = p.read_text(encoding="utf-8")
+        if '<nav class="site-nav">' in s:
+            nav = re.search(r'<nav class="site-nav">(.*?)</nav>', s, flags=re.S).group(1)
+            assert "What the law asks" in nav and "Payout" not in nav, rel
+        if '<footer class="site-foot">' in s:
+            foot = re.search(r'<footer class="site-foot">(.*?)</footer>', s, flags=re.S).group(1)
+            for w in ["llms.txt", "ai-catalog", "sitemap.xml", "Radar", "Price"]:
+                assert w not in foot, (rel, w)
+
+
+def test_off_wedge_pages_are_noindex_and_out_of_sitemap():
+    sm = (ROOT / "sitemap.xml").read_text(encoding="utf-8")
+    for d in ["reserve-rescue", "refund-audit", "refunds", "pilot", "agent-orders",
+              "gst-credit-notes", "price", "radar", "as1215", "notes", "trust"]:
+        page = (ROOT / d / "index.html").read_text(encoding="utf-8")
+        assert 'name="robots" content="noindex"' in page, d
+        assert f"/{d}/" not in sm, d
+
+
+def test_mobile_bar_points_at_the_email_ask():
+    bar = re.search(r'<div class="sticky-cta">(.*?)</div>', SRC, flags=re.S).group(1)
+    assert "mailto:xavier@actaseal.com" in bar

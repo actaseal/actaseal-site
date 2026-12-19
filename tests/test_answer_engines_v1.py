@@ -29,17 +29,9 @@ def visible(src):
 
 def test_llms_txt_says_who_it_is_for_and_what_to_start_with():
     llms = page("llms.txt")
-    for phrase in ("refunds", "payouts", "D2C", "quick commerce", "fintech", "refund audit",
-                   "https://actaseal.com/refunds/", "https://actaseal.com/pilot/"):
+    for phrase in ("Section 63(4)", "recovery", "NBFC", "Part B", "https://actaseal.com/#law"):
         assert phrase in llms, phrase
     assert "Policy gateway" not in llms
-
-
-def test_the_only_script_on_the_homepage_is_structured_data():
-    src = page("index.html")
-    assert re.sub(r'<script type="application/ld\+json">.*?</script>', "", src, flags=re.S).lower().count("<script") == 0
-    kinds = {b["@type"] for b in ld_blocks(src)}
-    assert {"Organization", "SoftwareApplication"} <= kinds
 
 
 def test_the_refund_page_answers_the_questions_people_ask_and_the_faq_data_matches_the_page():

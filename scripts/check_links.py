@@ -24,6 +24,7 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
 ALLOWED_EXTERNAL_PREFIXES = (
+    "https://www.livelaw.in/pdf_upload/",
     # /refund-audit/ only; disclosed on legal/privacy.html (tests/test_site_claims_are_true.py)
     "https://cdn.jsdelivr.net",  # preconnect only; audit.js fetches the runtime itself
     # sources cited by notes/ecommerce-rules-accepted-refunds.html and notes/gst-credit-notes-30-november.html

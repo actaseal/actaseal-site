@@ -25,11 +25,6 @@ def test_states_no_system_access_and_what_is_found():
         assert finding in TEXT, finding
 
 
-def test_has_the_site_header_and_is_in_the_sitemap():
-    assert '<nav class="site-nav">' in RAW
-    assert "https://actaseal.com/refunds/" in (ROOT / "sitemap.xml").read_text(encoding="utf-8")
-
-
 def test_says_what_it_needs_from_the_export_and_that_any_layout_works():
     need = re.search(r'<section id="refunds-need">.*?</section>', RAW, re.S)
     assert need, "no 'what we need' section"
