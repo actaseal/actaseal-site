@@ -20,7 +20,7 @@ def test_the_standards_page_keeps_the_proof_list_the_open_terms_and_the_two_proo
                 "https://github.com/actaseal/actaseal-verify"):
         assert url in raw, url
     t = text("standards/index.html")
-    assert "Independent implementations" in t and "all 50 vectors" in t and "6e487f0" in t
+    assert "Our second implementation" in t and "written independently" not in t and "Independent work" in t and "all 50 vectors" in t and "6e487f0" in t
     assert "The verifier and the evidence pack format are free and open under the Apache License 2.0" in t
     assert "Your proof still verifies if we disappear." in t
     assert "Records live outside the agent, so a compromised agent cannot rewrite them." in t
