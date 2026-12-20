@@ -48,10 +48,8 @@
   under the Apache License 2.0 and makes no network call. A receipt, the slice of the ledger
   it came from and the public key are all it needs.</p>
   <p><strong>Records live outside the agent, so a compromised agent cannot rewrite them.</strong>
-  The ledger belongs to the gateway, a separate service from your agent. The agent can ask for
-  a decision; it cannot write the record, and every entry is hash-chained to the one before, so
-  an edit after the fact breaks the chain. The gateway decides about the actions it is asked
-  about -- <a href="/limits/">what ActaSeal is not</a> says where that stops.</p>
+  The record is written by a separate service, not by your agent. The agent can ask for a
+  decision; it cannot write or edit the record, and any change after the fact fails the check.</p>
 </section>
 
 <section id="proof">
@@ -59,7 +57,7 @@
   <h2>Every claim on this page links to something that exists</h2>
   <ul class="proof-list">
     <li><a href="https://verify.actaseal.com">Public offline verifier</a> -- verify.actaseal.com</li>
-    <li><a href="https://github.com/actaseal/actaseal-verify/releases/tag/v0.1.0">actaseal-verify v0.1.0 release</a></li>
+    <li><a href="https://github.com/actaseal/actaseal-verify">actaseal-verify source code</a> -- the open-source offline verifier</li>
     <li><a href="https://github.com/actaseal/actaseal-verify/tree/main/conformance/vectors">Conformance vectors</a> (public repo, signed/tampered/checkpoint cases)</li>
     <li><a href="https://datatracker.ietf.org/doc/draft-xg-payment-dispute-profile/">IETF draft-xg-payment-dispute-profile</a> -- card-scheme dispute evidence profile</li>
     <li><a href="https://doi.org/10.5281/zenodo.23309307">Zenodo archive of the public verifier</a> -- concept DOI 10.5281/zenodo.23309307, always the latest version</li>
@@ -70,6 +68,7 @@
     <li><a href="https://github.com/ietf-wg-scitt/draft-ietf-scitt-architecture/pull/463">SCITT architecture PR #463</a> -- Receipt Profile requirements for verification results, plus an Implementation Status section</li>
     <li><strong>Our second implementation:</strong> <a href="https://github.com/actaseal/x402-acceptance-check-cold">x402 acceptance-record checker</a> -- our second implementation, written separately from the first, of the acceptance-record conditions in x402-foundation/tsc#4; it agrees with all 50 vectors of the upstream corpus at upstream commit 6e487f0</li>
     <li><strong>Independent work:</strong> <a href="https://github.com/Laurent-Lemonnier/dps-scitt-decision-layer/tree/main/interop/one-chain">One-chain case by Laurent Lemonnier</a> -- an independent reading of draft-xg-payment-dispute-profile-01: written from the draft's text, then corrected with the four constructions ActaSeal gave on 8 November 2026. Since <a href="https://github.com/Laurent-Lemonnier/dps-scitt-decision-layer/commit/0f9ade4">commit 0f9ade4</a> its checker reads -02 and verifies the -02 Appendix A vector (seven checks). It is not a conformance claim.</li>
+    <li><strong>Independent reproduction:</strong> Sencor independently reproduced actaseal-verify 1.0.3's results on its own test packets.</li>
     <li><a href="https://github.com/legal-context-protocol/legal-context-protocol/pull/4">Legal Context Protocol PR #4</a> -- the terms-binding profile itself, open for review</li>
     <li><a href="https://github.com/shunhe-wang/agentic-resolution-interop/pull/22">agentic-resolution-interop PR #22</a> -- a real ActaSeal receipt submitted as a conformance evidence item</li>
   </ul>
@@ -110,9 +109,7 @@
         <ul>
           <li><a href="/about/">About</a></li>
           <li><a href="/security/">Security</a></li>
-          <li><a href="/limits/">What ActaSeal is not</a></li>
           <li><a href="/standards/">Standards and open source</a></li>
-          <li><a href="/docs/">Docs</a></li>
         </ul>
       </div>
       <div>

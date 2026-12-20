@@ -25,7 +25,9 @@ def test_the_standards_page_keeps_the_proof_list_the_open_terms_and_the_two_proo
     assert "Your proof still verifies if we disappear." in t
     assert "Records live outside the agent, so a compromised agent cannot rewrite them." in t
     assert "PCAOB AS 1215" in t and "not certified under any of them" in t
-    assert 'href="/limits/"' in raw
+    assert "Sencor independently reproduced actaseal-verify 1.0.3's results on its own test packets." in t
+    for gone in ("gateway", "hash-chained", "v0.1.0"):
+        assert gone not in raw, gone
 
 
 def test_the_pilot_page_says_what_a_pilot_is_and_names_no_price_or_term():
