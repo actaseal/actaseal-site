@@ -63,3 +63,9 @@ def test_off_wedge_pages_are_noindex_and_out_of_sitemap():
 def test_mobile_bar_points_at_the_email_ask():
     bar = re.search(r'<div class="sticky-cta">(.*?)</div>', SRC, flags=re.S).group(1)
     assert "mailto:xavier@actaseal.com" in bar
+
+
+def test_part_b_signer_point_is_shown_as_open_not_as_binding_law():
+    raw = (ROOT / "index.html").read_text(encoding="utf-8")
+    assert "It also held" not in raw
+    assert "Still open." in raw and "no final ruling on this point" in raw

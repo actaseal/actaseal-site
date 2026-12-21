@@ -6,38 +6,52 @@
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" href="/brand/actaseal-favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<title>Reporting a vulnerability &middot; ActaSeal</title>
+<title>Security &middot; ActaSeal</title>
 <link rel="stylesheet" href="../css/base.css?v=20261130">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="ActaSeal">
-<meta property="og:title" content="Reporting a vulnerability">
+<meta property="og:title" content="Security">
 <meta property="og:description" content="How to report a security issue in ActaSeal, the standalone verifier, or this site, and what happens after you do.">
 <meta property="og:url" content="https://actaseal.com/security/">
 <meta property="og:image" content="https://actaseal.com/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Reporting a vulnerability">
+<meta name="twitter:title" content="Security">
 <meta name="twitter:description" content="How to report a security issue in ActaSeal, the standalone verifier, or this site, and what happens after you do.">
 <meta name="twitter:image" content="https://actaseal.com/og-image.png">
 <meta name="description" content="How to report a security issue in ActaSeal, the standalone verifier, or this site, and what happens after you do.">
 </head>
 <body>
+<header class="site-head">
+  <div class="wrap">
+    <div class="wordmark"><a href="/" class="logo-link"><picture><source media="(prefers-color-scheme: dark)" srcset="/brand/actaseal-lockup-paper.svg"><img src="/brand/actaseal-lockup-oxblood.svg" alt="ActaSeal" width="148" height="37"></picture></a></div>
+    <nav class="site-nav">
+      <ul>
+        <li><a href="/#law">What the law asks</a></li>
+        <li><a href="/about/">About</a></li>
+        <li><a href="/security/">Security</a></li>
+        <li><a href="mailto:xavier@actaseal.com" class="nav-cta">Write to us</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
 <main class="wrap">
 <h1>Security</h1>
 
 <section id="vendor-review">
 <h2>For your vendor-risk review</h2>
-<p>What a bank's or a payment company's security and vendor-risk team usually asks first, in one place.</p>
+<p>What a lender's security and vendor-risk team usually asks first, in one place.</p>
 <dl class="review-facts">
   <dt>Where it runs</dt>
-  <dd>Inside your own environment: one Linux machine or container. Your payment data does not leave it.</dd>
+  <dd>Inside your own environment. Your records do not leave it.</dd>
   <dt>Who holds the keys</dt>
   <dd>You do. ActaSeal never holds a production signing key; you choose where it is kept.</dd>
   <dt>Who else sees your data</dt>
-  <dd>Your payment records stay with you. The only outside services ActaSeal uses are for billing, email, this website and its domain, and none of them receives your payment records. <a href="/legal/subprocessors.html">Sub-processors</a></dd>
+  <dd>Your records stay with you. The only outside services ActaSeal uses are for billing, email, this website and its domain, and none of them receives your records. <a href="/legal/subprocessors.html">Sub-processors</a></dd>
   <dt>What you can check without ActaSeal</dt>
   <dd>Any record, with the <a href="https://verify.actaseal.com/browser/">free public checker</a>. It does not need an account, the product or ActaSeal's word.</dd>
-  <dt>Under NDA</dt>
-  <dd>Completed CAIQ-Lite and SIG-Lite questionnaires, and the full signed trust bundle behind the <a href="/trust/">trust page</a>. Ask <a href="mailto:sales@actaseal.com">sales@actaseal.com</a>.</dd>
+  <dt>Your security questionnaire</dt>
+  <dd>Send it to <a href="mailto:xavier@actaseal.com">xavier@actaseal.com</a> and we will answer it.</dd>
 </dl>
 <p>Documents: <a href="/legal/dpa.html">Data processing agreement</a> &middot;
 <a href="/legal/privacy.html">Privacy</a> &middot;
@@ -85,7 +99,46 @@ impact, and issues in third-party services listed on the
 <a href="/legal/subprocessors.html">sub-processors</a> page, which should be reported
 to those providers.</p>
 
-<p><a href="/">Back to actaseal.com</a></p>
 </main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="foot-cols">
+      <div class="foot-brand">
+        <p class="foot-line">ActaSeal, Mumbai.</p>
+        <dl class="foot-contacts">
+          <dt>Write</dt><dd><a href="mailto:xavier@actaseal.com">xavier@actaseal.com</a></dd>
+          <dt>Security</dt><dd><a href="mailto:security@actaseal.com">security@actaseal.com</a></dd>
+        </dl>
+      </div>
+      <div>
+        <h2>Company</h2>
+        <ul>
+          <li><a href="/about/">About</a></li>
+          <li><a href="/security/">Security</a></li>
+          <li><a href="/standards/">Standards and open source</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>Elsewhere</h2>
+        <ul>
+          <li><a href="https://www.linkedin.com/company/actaseal/">LinkedIn</a></li>
+          <li><a href="https://github.com/actaseal">GitHub</a></li>
+          <li><a href="https://xaviergoshi.substack.com/">Substack</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span class="copy">&copy; 2026 ActaSeal. All rights reserved.</span>
+      <ul class="foot-legal">
+        <li><a href="/legal/terms.html">Terms</a></li>
+        <li><a href="/legal/privacy.html">Privacy</a></li>
+        <li><a href="/legal/dpa.html">DPA</a></li>
+        <li><a href="/legal/subprocessors.html">Sub-processors</a></li>
+        <li><a href="/accessibility/">Accessibility</a></li>
+      </ul>
+    </div>
+  </div>
+</footer>
 </body>
 </html>

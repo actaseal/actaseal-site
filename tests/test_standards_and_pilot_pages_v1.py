@@ -23,17 +23,16 @@ def test_the_standards_page_keeps_the_proof_list_the_open_terms_and_the_two_proo
     assert "Our second implementation" in t and "written independently" not in t and "Independent work" in t and "all 50 vectors" in t and "6e487f0" in t
     assert "The verifier and the evidence pack format are free and open under the Apache License 2.0" in t
     assert "Your proof still verifies if we disappear." in t
-    assert "Records live outside the agent, so a compromised agent cannot rewrite them." in t
-    assert "PCAOB AS 1215" in t and "not certified under any of them" in t
+    assert "not certified under any of these standards" in t
     assert "Sencor independently reproduced actaseal-verify 1.0.3's results on its own test packets." in t
-    for gone in ("gateway", "hash-chained", "v0.1.0"):
+    for gone in ("gateway", "hash-chained", "v0.1.0", "any change after the fact", "/limits/", "/as1215/"):
         assert gone not in raw, gone
 
 
 def test_the_pilot_page_says_what_a_pilot_is_and_names_no_price_or_term():
     t = text("pilot/index.html")
     low = t.lower()
-    assert "paid pilot" in low and "Book a 20-min call" in t
+    assert "paid pilot" in low and "Write to Xavier" in t
     for word in ("$", "€", "£", "₹", "per month", "per year", "tier", "discount", "pricing", "free"):
         assert word not in low, word
     raw = (ROOT / "pilot/index.html").read_text(encoding="utf-8")

@@ -36,7 +36,7 @@ def test_notes_page_pins_act_now_notes():
 
 def test_about_answers_the_buyer_before_the_standards_work():
     src = page("about/index.html")
-    assert src.index("What that means for a buyer") < src.index("<h2>Standards work</h2>")
+    assert src.index("What that means for you") < src.index("<h2>Standards work</h2>")
 
 
 def test_no_founder_photo_on_the_site():

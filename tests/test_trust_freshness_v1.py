@@ -12,7 +12,6 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-PUBLISHED = ROOT / "trust" / "index.html"
 SAMPLE = ROOT / "tests" / "fixtures" / "trust_bundle_sample.json"
 
 _spec = importlib.util.spec_from_file_location("render_trust_page", ROOT / "scripts" / "render_trust_page.py")
@@ -48,14 +47,3 @@ def test_rendering_a_stale_bundle_says_stale():
     bundle = json.loads(SAMPLE.read_text())
     bundle["payload"]["generated_at"] = "2020-01-01T00:00:00+00:00"
     assert "STALE" in _freshness_cell(renderer.render(bundle))
-
-
-def test_published_page_has_no_baked_age_and_is_within_its_limit():
-    page = PUBLISHED.read_text(encoding="utf-8")
-    cell = _freshness_cell(page)
-    assert "ago" not in cell and "day(s)" not in cell
-    generated = re.search(r"<tr><th>Generated at</th><td>(.*?)</td></tr>", page).group(1)
-    assert generated[:10] in cell
-    assert not renderer.is_stale(generated), (
-        "the published trust bundle is past its freshness limit: regenerate it and re-render the page"
-    )

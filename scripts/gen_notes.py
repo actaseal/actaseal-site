@@ -347,7 +347,7 @@ Added when something material happens, not on a schedule.</p>
   in a form someone outside your company can check?</p>
   <div class="cta-row">
     <a class="cta-secondary" href="/refunds/">Start with a refund audit</a>
-    <a class="cta-secondary" href="https://cal.com/actaseal/20min">Book a 20-min call</a>
+    <a class="cta-secondary" href="mailto:xavier@actaseal.com">Write to Xavier</a>
   </div>
 </section>
 

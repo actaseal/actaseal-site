@@ -63,4 +63,4 @@ def test_radar_says_when_it_was_updated_how_items_are_chosen_and_one_way_forward
     t = text(page("radar/index.html"))
     assert re.search(r"Last updated: \d{4}-\d{2}-\d{2}", t)
     assert "Only public sources that can be cited" in t
-    assert "Start with a refund audit" in t and "Book a 20-min call" in t
+    assert "Start with a refund audit" in t and "Write to Xavier" in t

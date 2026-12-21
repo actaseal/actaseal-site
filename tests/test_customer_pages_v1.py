@@ -74,21 +74,18 @@ def test_deletion_facts_match_the_product():
     assert "LEGAL_HOLD_SHRED_REFUSED" in shred.read_text()
 
 
-def test_security_and_trust_link_to_both_pages():
-    for page in (SECURITY, TRUST):
+def test_security_links_to_both_pages():
+    for page in (SECURITY,):
         raw = page.read_text(encoding="utf-8")
         assert 'href="/security/key-compromise/"' in raw, f"{page.parent.name}: no link to the key-compromise page"
         assert 'href="/trust/retention-and-deletion/"' in raw, f"{page.parent.name}: no link to the deletion page"
 
 
-def test_trust_page_states_deletion_in_brief():
+def test_trust_page_only_forwards_to_security():
     raw = TRUST.read_text(encoding="utf-8")
-    section = re.search(r'<section id="deletion">.*?</section>', raw, flags=re.S)
-    assert section, "trust page has no deletion statement"
-    text = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", section.group(0))))
-    assert "destroying" in text and "key" in text
-    assert "cannot be erased" in text
-    assert "legal hold" in text.lower()
+    assert 'url=/security/' in raw and 'name="robots" content="noindex"' in raw
+    for gone in ("Rekor", "WorkOS", "Logto", "bundle"):
+        assert gone not in raw, gone
 
 
 def test_trust_renderer_keeps_the_deletion_statement_and_links(tmp_path):

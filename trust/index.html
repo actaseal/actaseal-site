@@ -1,130 +1,19 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta name="robots" content="noindex">
 <meta charset="utf-8">
-<title>Trust -- ActaSeal</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta http-equiv="refresh" content="0; url=/security/">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" href="/brand/actaseal-favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="stylesheet" href="../css/base.css?v=20261130">
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="ActaSeal">
-<meta property="og:title" content="ActaSeal trust centre">
-<meta property="og:description" content="Rendered from a signed trust-centre bundle produced by the same command any customer can run against their own deployment.">
-<meta property="og:url" content="https://actaseal.com/trust/">
 <meta property="og:image" content="https://actaseal.com/og-image.png">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="ActaSeal trust centre">
-<meta name="twitter:description" content="Rendered from a signed trust-centre bundle produced by the same command any customer can run against their own deployment.">
 <meta name="twitter:image" content="https://actaseal.com/og-image.png">
-<meta name="description" content="Rendered from a signed trust-centre bundle produced by the same command any customer can run against their own deployment.">
+<meta name="twitter:card" content="summary_large_image">
+<title>Moved &middot; ActaSeal</title>
 </head>
 <body>
-<header class="site-head">
-  <div class="wrap">
-    <div class="wordmark"><a href="/" class="logo-link"><picture><source media="(prefers-color-scheme: dark)" srcset="/brand/actaseal-lockup-paper.svg"><img src="/brand/actaseal-lockup-oxblood.svg" alt="ActaSeal" width="148" height="37"></picture></a></div>
-    <nav class="site-nav">
-      <ul>
-        <li><a href="/#law">What the law asks</a></li>
-        <li><a href="/about/">About</a></li>
-        <li><a href="/security/">Security</a></li>
-        <li><a href="mailto:xavier@actaseal.com" class="nav-cta">Write to us</a></li>
-      </ul>
-    </nav>
-  </div>
-</header>
-<main class="wrap">
-
-<section>
-<h1>Trust</h1>
-<p class="lede">This page is rendered from a signed trust-center bundle, produced by the same command any customer can run against their own deployment.</p>
-<table class="dense">
-<tr><th>Bundle digest</th><td class="hash">537ca2da02c145552a51900445aed0c809882a9f7d60e1df260dbc56924a1563</td></tr>
-<tr><th>Generated at</th><td>2026-10-12T05:55:55.678650+00:00</td></tr>
-<tr><th>Freshness</th><td>Generated 2026-10-12. Stale after 2027-01-10 (90 days): past that date, do not rely on this page.</td></tr>
-<tr><th>Signer public key</th><td class="hash">a119c531e6d7a1f60861228006a806485db1a7705092a7d7811844509d5c6e2a</td></tr>
-</table>
-<p>The full signed bundle is available under NDA from <a href="mailto:sales@actaseal.com">sales@actaseal.com</a>. Check its digest and signature against the values above.</p>
-</section>
-<section id="sbom">
-<h2>SBOM</h2>
-<p>Not embedded in this bundle.</p>
-</section>
-<section id="drills">
-<h2>Resilience drill receipts</h2>
-<table class="dense"><tr><th>Drill</th><th>Result</th></tr>
-<tr><td>tamper</td><td>PASS -- all injected faults detected</td></tr>
-<tr><td>key_compromise</td><td>not included in this bundle</td></tr>
-<tr><td>restore_corruption</td><td>not included in this bundle</td></tr>
-</table>
-</section>
-<section id="cuec">
-<h2>CUEC declaration</h2>
-<p>Complementary user-entity controls: what the operator of a deployment is responsible for.</p>
-<table class="dense"><tr><th>Control</th><th>Statement</th></tr>
-<tr><td>key_custody</td><td>ActaSeal never holds a production signing key; the deployment operator is responsible for custody of whatever key is registered as active (KMS/HSM/offline).</td></tr>
-<tr><td>access_review_cadence</td><td>ActaSeal provides the mechanism to record an audit-trail review (who reviewed, what window); deciding who reviews and how often is the operator&#x27;s own control.</td></tr>
-<tr><td>retention_profile</td><td>How long records are retained is the operator&#x27;s choice, made by selecting a retention profile (or leaving it unset); ActaSeal does not impose a retention period of its own.</td></tr>
-<tr><td>tsa_pool</td><td>Which RFC 3161 timestamp authorities are trusted is the operator&#x27;s choice; ActaSeal does not bind the operator to a fixed set of timestamp authorities.</td></tr>
-<tr><td>approver_role_assignment</td><td>Which role is required to approve a given policy decision is set by the operator in the policy; ActaSeal refuses an approval from anyone who does not hold that role, but does not choose who holds it.</td></tr>
-<tr><td>network_component_selection_under_airgap</td><td>Whether network-touching components (S3 Object Lock anchor, Rekor, RFC 3161 TSA pool, WorkOS/Logto SSO, SMTP/Resend email) are enabled is the operator&#x27;s choice; when the operator turns on air-gapped mode, ActaSeal refuses each by name rather than silently degrading.</td></tr>
-</table>
-</section>
-<section id="questionnaires">
-<h2>Security questionnaires</h2>
-<p>Completed CAIQ-Lite and SIG-Lite questionnaires are available under NDA from <a href="mailto:sales@actaseal.com">sales@actaseal.com</a>.</p>
-</section>
-<section id="deletion">
-<h2>Deletion and key compromise</h2>
-<p>Personal data in the sealed dispute-context section of a record can be erased by destroying
-the data subject's key; the ledger still verifies afterwards. Identifiers sent with an action,
-approver identity and free-text reasons cannot be erased. An active legal hold blocks erasure.
-See <a href="/trust/retention-and-deletion/">data retention and deletion</a> for the full
-statement, and <a href="/security/key-compromise/">if a signing key is compromised</a> for what
-happens to a key and the receipts it signed.</p>
-</section>
-
-</main>
-<footer class="site-foot">
-  <div class="wrap">
-    <div class="foot-cols">
-      <div class="foot-brand">
-        <p class="foot-line">ActaSeal, Mumbai.</p>
-        <dl class="foot-contacts">
-          <dt>Write</dt><dd><a href="mailto:xavier@actaseal.com">xavier@actaseal.com</a></dd>
-          <dt>Security</dt><dd><a href="mailto:security@actaseal.com">security@actaseal.com</a></dd>
-        </dl>
-      </div>
-      <div>
-        <h2>Company</h2>
-        <ul>
-          <li><a href="/about/">About</a></li>
-          <li><a href="/security/">Security</a></li>
-          <li><a href="/standards/">Standards and open source</a></li>
-        </ul>
-      </div>
-      <div>
-        <h2>Elsewhere</h2>
-        <ul>
-          <li><a href="https://www.linkedin.com/company/actaseal/">LinkedIn</a></li>
-          <li><a href="https://github.com/actaseal">GitHub</a></li>
-          <li><a href="https://xaviergoshi.substack.com/">Substack</a></li>
-        </ul>
-      </div>
-    </div>
-    <div class="foot-bottom">
-      <span class="copy">&copy; 2026 ActaSeal. All rights reserved.</span>
-      <ul class="foot-legal">
-        <li><a href="/legal/terms.html">Terms</a></li>
-        <li><a href="/legal/privacy.html">Privacy</a></li>
-        <li><a href="/legal/dpa.html">DPA</a></li>
-        <li><a href="/legal/subprocessors.html">Sub-processors</a></li>
-        <li><a href="/accessibility/">Accessibility</a></li>
-      </ul>
-    </div>
-  </div>
-</footer>
+<p>This page has moved to <a href="/security/">Security</a>.</p>
 </body>
 </html>
