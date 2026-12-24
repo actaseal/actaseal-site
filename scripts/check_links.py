@@ -78,6 +78,7 @@ ALLOWED_EXTERNAL_PREFIXES = (
     "https://eur-lex.europa.eu/eli/reg/2024/1689/oj",
     "https://paymentexpert.com/2026/10/23/ai-agents-blocked-by-banks/",
     "https://www.americanbanker.com/news/banks-are-blocking-external-ai-agents-is-this-sustainable",
+    "https://rbidocs.rbi.org.in/rdocs/notification/PDFs/NT230A919C5A725694DD78C1C3640B455C4E9.PDF",
     "https://cp24.com/news/money/2026/10/28/some-canadian-banks-blocking-personal-ai-agents-amid-security-concerns",
     "https://www.business-standard.com/industry/banking/rbi-asks-banks-to-assess-ai-risk-gaps-draw-action-plan-by-june-end-126060901145_1.html",
     "https://kpmg.com/in/en/insights/2026/06/rbi-advisory-on-ai-accelerated-cyber-threats-and-related-safeguards.html",

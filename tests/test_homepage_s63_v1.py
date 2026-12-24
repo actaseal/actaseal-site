@@ -53,6 +53,8 @@ def test_every_page_with_a_header_has_the_new_nav_and_no_ai_file_links_in_footer
 
 def test_off_wedge_pages_are_noindex_and_out_of_sitemap():
     sm = (ROOT / "sitemap.xml").read_text(encoding="utf-8")
+    # The one note for lenders is meant to be found; every other note stays hidden.
+    sm = sm.replace("https://actaseal.com/notes/rbi-recovery-call-records-nbfc.html", "")
     for d in ["reserve-rescue", "refund-audit", "refunds", "pilot", "agent-orders",
               "gst-credit-notes", "price", "radar", "as1215", "notes", "trust"]:
         page = (ROOT / d / "index.html").read_text(encoding="utf-8")
