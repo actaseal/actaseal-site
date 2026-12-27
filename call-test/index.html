@@ -6,19 +6,19 @@
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" href="/brand/actaseal-favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<title>That call never happened: a 30-minute test for one recovery call &middot; ActaSeal</title>
-<link rel="stylesheet" href="../css/base.css?v=20261130">
+<title>That call never happened: a 30-minute test for recovery calls &middot; ActaSeal</title>
+<link rel="stylesheet" href="../css/base.css?v=20261227">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="ActaSeal">
-<meta property="og:title" content="That call never happened: a 30-minute test for one recovery call">
-<meta property="og:description" content="Pick one old recovery call. One colleague denies it. See in 30 minutes whether you can show that it took place. Seven questions, free, and nothing leaves your office.">
+<meta property="og:title" content="That call never happened: a 30-minute test for recovery calls">
+<meta property="og:description" content="Pick three old recovery calls and start the clock. See how many you can find and how long it takes, then answer seven questions about one of them. Free, and nothing leaves your office.">
 <meta property="og:url" content="https://actaseal.com/call-test/">
 <meta property="og:image" content="https://actaseal.com/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="That call never happened: a 30-minute test for one recovery call">
-<meta name="twitter:description" content="Pick one old recovery call. One colleague denies it. See in 30 minutes whether you can show that it took place. Seven questions, free, and nothing leaves your office.">
+<meta name="twitter:title" content="That call never happened: a 30-minute test for recovery calls">
+<meta name="twitter:description" content="Pick three old recovery calls and start the clock. See how many you can find and how long it takes, then answer seven questions about one of them. Free, and nothing leaves your office.">
 <meta name="twitter:image" content="https://actaseal.com/og-image.png">
-<meta name="description" content="Pick one old recovery call. One colleague denies it. See in 30 minutes whether you can show that it took place. Seven questions, free, and nothing leaves your office.">
+<meta name="description" content="Pick three old recovery calls and start the clock. See how many you can find and how long it takes, then answer seven questions about one of them. Free, and nothing leaves your office.">
 </head>
 <body>
 <header class="site-head">
@@ -26,9 +26,10 @@
     <div class="wordmark"><a href="/" class="logo-link"><picture><source media="(prefers-color-scheme: dark)" srcset="/brand/actaseal-lockup-paper.svg"><img src="/brand/actaseal-lockup-oxblood.svg" alt="ActaSeal" width="148" height="37"></picture></a></div>
     <nav class="site-nav">
       <ul>
+        <li><a href="/call-test/">Call test</a></li>
+        <li><a href="/price/">Price</a></li>
         <li><a href="/#law">What the law asks</a></li>
         <li><a href="/about/">About</a></li>
-        <li><a href="/security/">Security</a></li>
         <li><a href="mailto:xavier@actaseal.com" class="nav-cta">Write to us</a></li>
       </ul>
     </nav>
@@ -46,20 +47,55 @@
 .test-list input { width: 20px; height: 20px; accent-color: var(--accent); }
 .test-result { border: 2px solid var(--accent); padding: 18px; margin-bottom: 32px; max-width: 760px; }
 .test-result strong { font-size: 22px; }
+.clock-list { list-style: none; margin: 18px 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; max-width: 900px; }
+.clock-list li { background: var(--paper-raised); border: 1px solid var(--rule); padding: 16px 18px 18px; }
+.clock-list h3 { margin: 0; }
+.clock-time { margin: 6px 0 0; font-size: 40px; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.clock-state { margin: 2px 0 14px; color: var(--muted); font-size: 15px; }
+.clock-list li.is-found .clock-state { color: #1f7a46; font-weight: 600; }
+.clock-list li.is-lost .clock-state { color: var(--accent); font-weight: 600; }
+.clock-btns { display: flex; flex-wrap: wrap; gap: 8px; min-height: 44px; }
+.btn { font: inherit; font-size: 15px; font-weight: 600; min-height: 44px; padding: 8px 16px; border: 2px solid var(--accent); background: var(--accent); color: var(--accent-ink); cursor: pointer; }
+.btn-line { background: transparent; color: var(--accent); }
+.btn:disabled { opacity: .45; cursor: default; }
+.btn[hidden] { display: none; }
+.test-result .offer-line { font-size: inherit; }
+#cr-offer { border-top: 1px solid var(--rule); margin-top: 14px; }
+@media (max-width: 720px) { .clock-list { grid-template-columns: 1fr; } }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .clock-list li.is-found .clock-state { color: #7fd3a2; } }
 </style>
 <p class="kicker" style="margin-top:20px">For lenders&rsquo; collections, compliance and legal teams</p>
 <h1>&ldquo;That call never happened.&rdquo;</h1>
-<p class="lede">A 30-minute test for one recovery call. You run it yourself, in your own office. It is free, and nothing you
-tick here is sent to us or saved.</p>
+<p class="lede">A borrower says it about one of your recovery calls. Can you show the call within 30 minutes? Try it with three old
+calls. You run it yourself, in your own office. It is free, and nothing you click here is sent to us or saved.</p>
 
-<h2>How to run it</h2>
-<ol>
-  <li>Pick one recovery call from about three months ago. If you use an agency, pick one of theirs.</li>
-  <li>One colleague plays the borrower and says one sentence: &ldquo;That call never happened.&rdquo;</li>
-  <li>Start a clock for 30 minutes. Show the call with what you have today.</li>
+<h2>First, find three calls</h2>
+<p>Pick three recovery calls from about three months ago. If you use an agency, pick theirs. Press Start, look for the call
+from the loan number, and press Found when you have it on your screen.</p>
+<ol class="clock-list" id="clocks">
+  <li><h3>Call 1</h3><p class="clock-time" id="t1">0:00</p><p class="clock-state" id="s1">Not started</p>
+    <div class="clock-btns"><button type="button" id="go1" class="btn">Start</button><button type="button" id="yes1" class="btn" hidden>Found</button><button type="button" id="no1" class="btn btn-line" hidden>Can&rsquo;t find it</button></div></li>
+  <li><h3>Call 2</h3><p class="clock-time" id="t2">0:00</p><p class="clock-state" id="s2">Not started</p>
+    <div class="clock-btns"><button type="button" id="go2" class="btn">Start</button><button type="button" id="yes2" class="btn" hidden>Found</button><button type="button" id="no2" class="btn btn-line" hidden>Can&rsquo;t find it</button></div></li>
+  <li><h3>Call 3</h3><p class="clock-time" id="t3">0:00</p><p class="clock-state" id="s3">Not started</p>
+    <div class="clock-btns"><button type="button" id="go3" class="btn">Start</button><button type="button" id="yes3" class="btn" hidden>Found</button><button type="button" id="no3" class="btn btn-line" hidden>Can&rsquo;t find it</button></div></li>
 </ol>
+<noscript><p>The clock needs JavaScript. You can use the clock on your phone instead.</p></noscript>
+<p class="small">The clock stops at 30 minutes and counts that call as not found. No rule sets 30 minutes: it is our own limit for
+this test. Keep this page open, closing it clears the result.</p>
+<div class="test-result" id="clock-result" role="status" hidden>
+  <strong id="cr-line"></strong>
+  <p id="cr-next"></p>
+  <div class="cta-row"><button type="button" id="copy" class="btn">Copy this result</button><button type="button" id="again" class="btn btn-line">Start again</button></div>
+  <p class="small" id="copied" aria-live="polite"></p>
+  <div id="cr-offer" hidden>
+  <p><strong class="offer-line">Want to know it for 20 calls?</strong> Your own person fills our sheet, and you get one page: what is in place, what is
+  missing, and what to fix first. &#8377;4,999, once. <a href="/price/">See the 20 call check</a></p>
+  <p class="small">Not today? <a href="mailto:xavier@actaseal.com?subject=January%20list">Join the January list</a>. One mail in the second week of January, nothing else.</p></div>
+</div>
 
-<h2>Seven questions</h2>
+<h2>Then answer seven questions about one of them</h2>
+<p>One colleague plays the borrower and says: &ldquo;That call never happened.&rdquo; Show the call with what you have today.</p>
 <ol class="test-list">
   <li><fieldset>
     <legend>Can you find the record of that call from the loan number, in ten minutes?</legend>
@@ -111,7 +147,7 @@ tick here is sent to us or saved.</p>
 It shows where to look first.</p>
 <p>Stuck on one of the seven? Write to <a href="mailto:xavier@actaseal.com?subject=Call%20test%20question">xavier@actaseal.com</a>
 with the number of the question. No borrower details, please. Xavier reads every email himself.</p>
-<p class="small">The test is free. ActaSeal&rsquo;s work on records is a paid service. This is a reading of public law, not legal
+<p class="small">The test is free. The <a href="/price/">20 call check</a> is a paid service. This is a reading of public law, not legal
 advice. Source: Reserve Bank of India, RBI/2026-27/230, 6 August 2026,
 <a href="https://rbidocs.rbi.org.in/rdocs/notification/PDFs/NT230A919C5A725694DD78C1C3640B455C4E9.PDF">read the directions</a>.
 In plain words: <a href="/notes/rbi-recovery-call-records-nbfc.html">what an NBFC must keep</a>.</p>
@@ -132,6 +168,81 @@ In plain words: <a href="/notes/rbi-recovery-call-records-nbfc.html">what an NBF
     box.querySelector("strong").textContent = head;
     box.querySelector("p").textContent = text;
   });
+})();
+</script>
+<script>
+(function () {
+  var LIMIT = 30 * 60 * 1000, calls = [null, {}, {}, {}], running = 0, timer = 0;
+  function el(id) { return document.getElementById(id); }
+  function clock(ms) { var s = Math.floor(ms / 1000); return Math.floor(s / 60) + ":" + ("0" + s % 60).slice(-2); }
+  function words(ms) {
+    var s = Math.floor(ms / 1000), m = Math.floor(s / 60);
+    return m ? m + " min " + s % 60 + " s" : s + " s";
+  }
+  function setStarts() {
+    for (var i = 1; i <= 3; i++) { el("go" + i).hidden = !!calls[i].from; el("go" + i).disabled = running > 0; }
+  }
+  function tick() {
+    if (!running) return;
+    var ms = Date.now() - calls[running].from;
+    if (ms >= LIMIT) { finish(running, false, LIMIT); return; }
+    el("t" + running).textContent = clock(ms);
+  }
+  function start(i) {
+    calls[i] = { from: Date.now() }; running = i;
+    el("yes" + i).hidden = el("no" + i).hidden = false;
+    el("s" + i).textContent = "Searching";
+    setStarts(); el("yes" + i).focus();
+    timer = setInterval(tick, 500);
+  }
+  function finish(i, found, ms) {
+    clearInterval(timer);
+    calls[i].ms = ms === undefined ? Math.min(Date.now() - calls[i].from, LIMIT) : ms;
+    calls[i].found = found; running = 0;
+    el("yes" + i).hidden = el("no" + i).hidden = true;
+    el("t" + i).textContent = clock(calls[i].ms);
+    el("s" + i).textContent = found ? "Found" : "Not found";
+    el("s" + i).parentNode.className = found ? "is-found" : "is-lost";
+    setStarts(); show();
+  }
+  function line() {
+    var done = 0, found = 0, longest = 0;
+    for (var i = 1; i <= 3; i++) if (calls[i].ms !== undefined) {
+      done++; if (calls[i].found) found++; longest = Math.max(longest, calls[i].ms);
+    }
+    return { done: done, lost: done - found, text: done + (done === 1 ? " call" : " calls") + " tested: " + found + " found, " +
+      (done - found) + " not found. Longest search: " + words(longest) + "." };
+  }
+  function show() {
+    var r = line();
+    el("clock-result").hidden = false;
+    el("cr-line").textContent = r.text;
+    el("cr-next").textContent = r.done < 3 ? "Go on with the next call."
+      : r.lost ? (r.lost === 1 ? "Ask first how the missing call was saved, and who holds it now." : "Ask first how the missing calls were saved, and who holds them now.")
+      : "All three found. Now try three from another agency.";
+    el("cr-offer").hidden = r.done < 3;
+    el("copied").textContent = "";
+  }
+  [1, 2, 3].forEach(function (i) {
+    el("go" + i).addEventListener("click", function () { start(i); });
+    el("yes" + i).addEventListener("click", function () { finish(i, true); });
+    el("no" + i).addEventListener("click", function () { finish(i, false); });
+  });
+  el("again").addEventListener("click", function () {
+    clearInterval(timer); running = 0;
+    for (var i = 1; i <= 3; i++) {
+      calls[i] = {}; el("t" + i).textContent = "0:00"; el("s" + i).textContent = "Not started";
+      el("s" + i).parentNode.className = ""; el("yes" + i).hidden = el("no" + i).hidden = true;
+    }
+    el("clock-result").hidden = true; setStarts(); el("go1").focus();
+  });
+  el("copy").addEventListener("click", function () {
+    var t = "Recovery call test. " + line().text + " actaseal.com/call-test";
+    function shown() { el("copied").textContent = "Copy this line by hand: " + t; }
+    if (!navigator.clipboard) { shown(); return; }
+    navigator.clipboard.writeText(t).then(function () { el("copied").textContent = "Copied. Paste it in a mail to your team."; }, shown);
+  });
+  setStarts();
 })();
 </script>
 </main>

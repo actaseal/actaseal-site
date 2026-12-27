@@ -1,4 +1,5 @@
-"""Homepage for the s.63(4) wedge: one story, law facts labelled, no price, no call link, no AI-file links."""
+"""Homepage for lenders: one pain (find the disputed recovery call), one offer with one price,
+law facts labelled, no booking link, no AI-file links."""
 import html, re
 from pathlib import Path
 
@@ -11,9 +12,9 @@ def text(s):
     return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", s))).strip()
 
 
-def test_one_h1_about_the_certificate():
+def test_one_h1_about_the_disputed_call():
     h1 = re.findall(r"<h1[^>]*>(.*?)</h1>", SRC, flags=re.S)
-    assert len(h1) == 1 and "certificate" in text(h1[0]).lower()
+    assert len(h1) == 1 and "recovery call" in text(h1[0]).lower()
 
 
 def test_law_section_labels_binding_law_and_cites_the_judgment():
@@ -24,9 +25,9 @@ def test_law_section_labels_binding_law_and_cites_the_judgment():
     assert "not legal advice" in t
 
 
-def test_no_old_wedge_price_or_call_on_homepage():
+def test_no_old_wedge_or_call_booking_on_homepage():
     t = text(SRC).lower()
-    for w in ["shopify", "payout", "refund", "price", "cal.com", "20-min", "book a"]:
+    for w in ["shopify", "payout", "refund audit", "cal.com", "20-min", "book a"]:
         assert w not in t and w not in SRC.lower(), w
 
 
@@ -56,15 +57,15 @@ def test_off_wedge_pages_are_noindex_and_out_of_sitemap():
     # The one note for lenders is meant to be found; every other note stays hidden.
     sm = sm.replace("https://actaseal.com/notes/rbi-recovery-call-records-nbfc.html", "")
     for d in ["reserve-rescue", "refund-audit", "refunds", "pilot", "agent-orders",
-              "gst-credit-notes", "price", "radar", "as1215", "notes", "trust"]:
+              "gst-credit-notes", "radar", "as1215", "notes", "trust"]:
         page = (ROOT / d / "index.html").read_text(encoding="utf-8")
         assert 'name="robots" content="noindex"' in page, d
         assert f"/{d}/" not in sm, d
 
 
-def test_mobile_bar_points_at_the_email_ask():
+def test_mobile_bar_points_at_the_free_test():
     bar = re.search(r'<div class="sticky-cta">(.*?)</div>', SRC, flags=re.S).group(1)
-    assert "mailto:xavier@actaseal.com" in bar
+    assert 'href="/call-test/"' in bar
 
 
 def test_part_b_signer_point_is_shown_as_open_not_as_binding_law():

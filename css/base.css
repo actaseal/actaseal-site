@@ -351,8 +351,6 @@ dl.outcomes dd { margin: 4px 0 0; max-width: 62ch; }
 nav.site-nav a.nav-cta { background: var(--accent); color: var(--accent-ink); padding: 6px 12px; font-weight: 600; }
 nav.site-nav a.nav-cta:hover { color: var(--accent-ink); opacity: .92; }
 @media (max-width: 480px) { nav.site-nav a.nav-cta { padding: 4px 8px; } }
-/* Phone: Security stays in the footer so the booking button fits on one line. */
-@media (max-width: 480px) { nav.site-nav li:nth-child(4) { display: none; } }
 .review-facts { display: grid; grid-template-columns: 220px 1fr; gap: 10px 24px; margin: 16px 0; }
 .review-facts dt { font-weight: 600; }
 .review-facts dd { margin: 0; }
@@ -551,3 +549,15 @@ main button.secondary { background: transparent; color: var(--accent); }
 main button:hover { filter: brightness(1.08); }
 main button:disabled { opacity: .55; cursor: default; }
 #what > * { min-width: 0; }
+
+/* 2026-12-27: sample result sheet on the home and price pages */
+.result-sheet { margin: 0; background: var(--paper-raised); border: 1px solid var(--rule); padding: 22px 24px; align-self: start; }
+.result-sheet.wide { max-width: 680px; }
+.result-sheet .rs-big { margin: 0 0 12px; font-family: var(--serif); font-size: 30px; font-weight: 700; line-height: 1.15; }
+.result-sheet table { display: table; width: 100%; border-collapse: collapse; font-size: 16px; }
+.result-sheet th, .result-sheet td { padding: 9px 0; border-top: 1px solid var(--rule); text-align: left; vertical-align: top; }
+.result-sheet th { font-weight: 400; color: var(--muted); padding-right: 14px; }
+.result-sheet td { font-weight: 600; text-align: right; }
+.result-sheet .rs-fix { margin: 0; padding-top: 14px; border-top: 1px solid var(--rule); }
+/* Phone: the button to write to us stays; these two are also in the footer or on the home page. */
+@media (max-width: 640px) { nav.site-nav li:has(a[href="/#law"]), nav.site-nav li:has(a[href="/about/"]) { display: none; } }

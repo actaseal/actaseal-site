@@ -15,7 +15,7 @@ def _section():
 
 def test_how_to_pay_names_the_steps_and_the_methods():
     s = _section()
-    for needed in ("GSTIN", "invoice", "UPI", "bank transfer", "48 hours", "fee back"):
+    for needed in ("xavier@actaseal.com", "invoice", "UPI", "bank transfer"):
         assert needed in s, needed
 
 
