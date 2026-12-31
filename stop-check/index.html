@@ -1,0 +1,577 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="robots" content="noindex">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" href="/brand/actaseal-favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<title>STOP opt-out checker &middot; ActaSeal</title>
+<link rel="stylesheet" href="../css/base.css?v=20261227">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ActaSeal">
+<meta property="og:title" content="STOP opt-out checker">
+<meta property="og:description" content="Check a text send log for messages sent after a number replied STOP. Runs in your browser; your files never leave your device.">
+<meta property="og:url" content="https://actaseal.com/stop-check/">
+<meta property="og:image" content="https://actaseal.com/og-image.png">
+<meta name="description" content="Check a text send log for messages sent after a number replied STOP. Runs in your browser; your files never leave your device.">
+</head>
+<body>
+<header class="site-head">
+  <div class="wrap">
+    <div class="wordmark"><a href="/" class="logo-link"><picture><source media="(prefers-color-scheme: dark)" srcset="/brand/actaseal-lockup-paper.svg"><img src="/brand/actaseal-lockup-oxblood.svg" alt="ActaSeal" width="148" height="37"></picture></a></div>
+    <nav class="site-nav">
+      <ul>
+        <li><a href="/hasher/">Call hasher</a></li>
+        <li><a href="/verify/">Verify offline</a></li>
+        <li><a href="mailto:xavier@actaseal.com?subject=TCPA%20case%20folder">Send a case folder</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap" id="stopc">
+<style>
+#stopc { max-width: 1000px; }
+#stopc .note { color: var(--muted); font-size: 14px; }
+#stopc .drop { border: 2px dashed var(--accent); border-radius: 10px; padding: 22px; text-align: center; margin: 10px 0; cursor: pointer; background: rgba(122,31,43,.045); }
+#stopc .drop.over, #stopc .drop:focus { outline: 3px solid var(--accent); outline-offset: 2px; }
+#stopc .row { display: flex; gap: 16px; flex-wrap: wrap; } #stopc .row > div { flex: 1 1 300px; }
+#stopc table { border-collapse: collapse; width: 100%; font-size: 14px; margin: 8px 0; }
+#stopc th, #stopc td { border-bottom: 1px solid var(--rule); padding: 6px; text-align: left; }
+#stopc .big { font-size: 18px; } #stopc .err { color: var(--accent); font-weight: 600; }
+#stopc label { display: inline-block; margin: 6px 14px 6px 0; }
+#stopc input[type=text] { font: inherit; padding: 6px; border: 1px solid var(--rule); background: var(--paper); color: var(--ink); }
+#stopc button { font: inherit; font-weight: 600; min-height: 44px; padding: 8px 16px; margin: 4px 8px 4px 0; border: 2px solid var(--accent); background: transparent; color: var(--accent); cursor: pointer; }
+</style>
+<h1 style="margin-top:28px">Find texts sent after someone replied STOP</h1>
+<p class="lede">Drop a send log and, if you have one, an opt-out list. You see the messages sent to each number after it said STOP,
+split into those inside and past 10 business days. It runs in your browser; your files never leave your device.</p>
+
+
+<div class="row">
+  <div><b>1. Send log (CSV)</b><div class="drop" id="d1" tabindex="0">Drop or click<input type="file" id="f1" accept=".csv,text/csv" hidden></div><div id="n1" class="note">Twilio-style logs with a Direction column also give the STOP replies.</div></div>
+  <div><b>2. Opt-out list (CSV, optional)</b><div class="drop" id="d2" tabindex="0">Drop or click<input type="file" id="f2" accept=".csv,text/csv" hidden></div><div id="n2" class="note">Klaviyo or Attentive style subscriber exports, or any list with phone + date.</div></div>
+</div>
+<label>Time zone <input id="zone" type="text" size="20"></label>
+<label>Opt-out methods the sender named (optional, comma list) <input id="methods" type="text" size="26" placeholder="sms reply"></label>
+<button id="go">Check</button>
+<div id="out"></div>
+<p class="note">Rules used: STOP keywords as listed in 47 CFR 64.1200(a)(10)(ii) (amended rule in force 25 Nov 2026; stops before that date are counted separately), 10 business days to honour a stop with weekends skipped but holidays NOT skipped, and one send within 5 minutes of a stop shown as a possible confirmation text. Plain-language replies are listed for a person to judge, not counted. A stop by a channel other than the named methods is marked CONTESTED. These are counts from the files you gave, not legal advice.</p>
+<script>
+// Shared helpers for the ActaSeal free browser tools.
+// Runs inside the page and in node tests. No network calls anywhere.
+var Common = (function () {
+  "use strict";
+
+  // CSV reader: quotes, doubled quotes, CRLF, leading BOM.
+  function parseCSV(text) {
+    text = String(text || "").replace(/^\uFEFF/, "");
+    var rows = [], row = [], field = "", i = 0, q = false, c;
+    while (i < text.length) {
+      c = text[i];
+      if (q) {
+        if (c === '"') {
+          if (text[i + 1] === '"') { field += '"'; i += 2; continue; }
+          q = false; i++; continue;
+        }
+        field += c; i++; continue;
+      }
+      if (c === '"') { q = true; i++; continue; }
+      if (c === ",") { row.push(field); field = ""; i++; continue; }
+      if (c === "\r") { i++; continue; }
+      if (c === "\n") { row.push(field); rows.push(row); row = []; field = ""; i++; continue; }
+      field += c; i++;
+    }
+    if (field !== "" || row.length) { row.push(field); rows.push(row); }
+    return rows.filter(function (r) { return !(r.length === 1 && r[0].trim() === ""); });
+  }
+
+  // Header row + objects, with a cleaned header map (clean name -> real name).
+  function readTable(text) {
+    var rows = parseCSV(text);
+    if (!rows.length) throw new Error("file has no header row");
+    var header = rows[0], heads = {};
+    header.forEach(function (h) { var n = normHeader(h); if (n && !(n in heads)) heads[n] = h; });
+    var out = [];
+    for (var r = 1; r < rows.length; r++) {
+      var o = {};
+      header.forEach(function (h, j) { o[h] = rows[r][j] === undefined ? "" : rows[r][j]; });
+      out.push({ line: r + 1, raw: o, text: header.map(function (h) { return o[h]; }).join(",") });
+    }
+    return { heads: heads, header: header, rows: out };
+  }
+
+  function normHeader(h) {
+    return String(h || "").trim().toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "");
+  }
+
+  function pick(heads, names) {
+    for (var i = 0; i < names.length; i++) if (names[i] in heads) return names[i];
+    return null;
+  }
+
+  // US numbers: 10 digits, a leading 1 dropped. Anything else: null.
+  function normPhone(raw) {
+    var d = String(raw || "").replace(/\D/g, "");
+    if (d.length === 11 && d[0] === "1") d = d.slice(1);
+    return d.length === 10 ? d : null;
+  }
+
+  // Looser form for matching short or foreign numbers: digits only.
+  function digits(raw) {
+    var d = String(raw || "").replace(/\D/g, "");
+    if (d.length === 11 && d[0] === "1") d = d.slice(1);
+    return d;
+  }
+
+  // Times are kept as "wall clock in the chosen zone", stored as a UTC millisecond
+  // number of that wall clock. Comparisons and calendar days then work in that zone.
+  var fmtCache = {};
+  function wallClock(instantMs, zone) {
+    var f = fmtCache[zone];
+    if (!f) {
+      f = fmtCache[zone] = new Intl.DateTimeFormat("en-US", {
+        timeZone: zone, hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit",
+        hour: "2-digit", minute: "2-digit", second: "2-digit"
+      });
+    }
+    var p = {};
+    f.formatToParts(new Date(instantMs)).forEach(function (x) { p[x.type] = x.value; });
+    return Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour % 24, +p.minute, +p.second);
+  }
+
+  function zoneOk(zone) {
+    try { new Intl.DateTimeFormat("en-US", { timeZone: zone }); return true; } catch (e) { return false; }
+  }
+
+  function localZone() {
+    try { return Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC"; } catch (e) { return "UTC"; }
+  }
+
+  var MON = { jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11 };
+
+  function build(y, mo, d, h, mi, s, off, zone) {
+    if (mo < 0 || mo > 11 || d < 1 || d > 31 || h > 23 || mi > 59 || s > 59) return null;
+    var ms = Date.UTC(y, mo, d, h, mi, s);
+    var chk = new Date(ms);
+    if (chk.getUTCDate() !== d || chk.getUTCMonth() !== mo) return null;   // 31 Feb etc.
+    if (off === null || off === undefined) return ms;                       // no offset: wall clock already
+    return wallClock(ms - off * 60000, zone);
+  }
+
+  function offMinutes(t) {
+    if (!t) return null;
+    if (t === "Z" || t === "GMT" || t === "UTC") return 0;
+    var m = /^([+-])(\d{2}):?(\d{2})$/.exec(t);
+    if (!m) return undefined;
+    return (m[1] === "-" ? -1 : 1) * (+m[2] * 60 + +m[3]);
+  }
+
+  // Reads the date-time shapes seen in phone, carrier and SMS platform exports.
+  function parseWhen(text, zone) {
+    var t = String(text || "").trim(), m, off;
+    if (!t) return null;
+    m = /^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2})(?::(\d{2})(?:\.\d+)?)?)?\s*(Z|[+-]\d{2}:?\d{2})?$/.exec(t);
+    if (m) {
+      off = offMinutes(m[7]); if (off === undefined) return null;
+      return build(+m[1], +m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0), +(m[6] || 0), off, zone);
+    }
+    m = /^(\d{1,2})\/(\d{1,2})\/(\d{4}|\d{2}),?\s+(\d{1,2}):(\d{2})(?::(\d{2}))?\s*([AaPp][Mm])?$/.exec(t);
+    if (m) {
+      var y = +m[3]; if (m[3].length === 2) y += 2000;
+      var h = +m[4];
+      if (m[7]) { if (h < 1 || h > 12) return null; h = h % 12 + (/p/i.test(m[7]) ? 12 : 0); }
+      return build(y, +m[1] - 1, +m[2], h, +m[5], +(m[6] || 0), null, zone);
+    }
+    m = /^(?:[A-Za-z]{3},\s*)?(\d{1,2})\s+([A-Za-z]{3})\s+(\d{4})\s+(\d{2}):(\d{2}):(\d{2})\s*([+-]\d{4}|GMT|UTC)?$/.exec(t);
+    if (m && MON[m[2].toLowerCase()] !== undefined) {
+      off = offMinutes(m[7]); if (off === undefined) return null;
+      return build(+m[3], MON[m[2].toLowerCase()], +m[1], +m[4], +m[5], +m[6], off, zone);
+    }
+    m = /^(\d{1,2})-([A-Za-z]{3})-(\d{4})\s+(\d{2}):(\d{2}):(\d{2})$/.exec(t);
+    if (m && MON[m[2].toLowerCase()] !== undefined) {
+      return build(+m[3], MON[m[2].toLowerCase()], +m[1], +m[4], +m[5], +m[6], null, zone);
+    }
+    return null;
+  }
+
+  function dayOf(ms) { return new Date(ms).toISOString().slice(0, 10); }
+  function show(ms) { return new Date(ms).toISOString().slice(0, 19).replace("T", " "); }
+
+  // Calendar date n business days (Mon to Fri) after the day of `ms`. Holidays are not skipped.
+  function businessDaysAfter(ms, n) {
+    var d = new Date(Date.UTC(new Date(ms).getUTCFullYear(), new Date(ms).getUTCMonth(), new Date(ms).getUTCDate()));
+    var added = 0;
+    while (added < n) {
+      d = new Date(d.getTime() + 86400000);
+      var wd = d.getUTCDay();
+      if (wd !== 0 && wd !== 6) added++;
+    }
+    return d.toISOString().slice(0, 10);
+  }
+
+  // SHA-256 in plain JS. Used when the browser has no crypto.subtle (for example some
+  // file:// pages) and by the tests to cross-check the browser's own hashing.
+  var K = [
+    0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+    0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+    0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+    0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+    0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+    0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+    0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+    0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2];
+  function rotr(x, n) { return (x >>> n) | (x << (32 - n)); }
+  function sha256HexJS(bytes) {
+    var H = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19];
+    var l = bytes.length, padLen = ((l + 9 + 63) >> 6) << 6;
+    var m = new Uint8Array(padLen); m.set(bytes); m[l] = 0x80;
+    var dv = new DataView(m.buffer);
+    dv.setUint32(padLen - 8, Math.floor(l / 0x20000000)); dv.setUint32(padLen - 4, (l << 3) >>> 0);
+    var w = new Uint32Array(64), i;
+    for (var off = 0; off < padLen; off += 64) {
+      for (i = 0; i < 16; i++) w[i] = dv.getUint32(off + i * 4);
+      for (i = 16; i < 64; i++) {
+        var s0 = rotr(w[i - 15], 7) ^ rotr(w[i - 15], 18) ^ (w[i - 15] >>> 3);
+        var s1 = rotr(w[i - 2], 17) ^ rotr(w[i - 2], 19) ^ (w[i - 2] >>> 10);
+        w[i] = (w[i - 16] + s0 + w[i - 7] + s1) >>> 0;
+      }
+      var a = H[0], b = H[1], c = H[2], d = H[3], e = H[4], f = H[5], g = H[6], h = H[7];
+      for (i = 0; i < 64; i++) {
+        var t1 = (h + (rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25)) + ((e & f) ^ (~e & g)) + K[i] + w[i]) >>> 0;
+        var t2 = ((rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22)) + ((a & b) ^ (a & c) ^ (b & c))) >>> 0;
+        h = g; g = f; f = e; e = (d + t1) >>> 0; d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+      }
+      H[0] = (H[0] + a) >>> 0; H[1] = (H[1] + b) >>> 0; H[2] = (H[2] + c) >>> 0; H[3] = (H[3] + d) >>> 0;
+      H[4] = (H[4] + e) >>> 0; H[5] = (H[5] + f) >>> 0; H[6] = (H[6] + g) >>> 0; H[7] = (H[7] + h) >>> 0;
+    }
+    return H.map(function (x) { return ("00000000" + x.toString(16)).slice(-8); }).join("");
+  }
+
+  function sha256Hex(buffer) {   // Promise of hex. buffer: ArrayBuffer or Uint8Array
+    var bytes = buffer instanceof Uint8Array ? buffer : new Uint8Array(buffer);
+    var subtle = (typeof crypto !== "undefined" && crypto && crypto.subtle) ? crypto.subtle : null;
+    if (!subtle) return Promise.resolve(sha256HexJS(bytes));
+    return subtle.digest("SHA-256", bytes).then(function (d) {
+      return Array.prototype.map.call(new Uint8Array(d), function (x) { return ("0" + x.toString(16)).slice(-2); }).join("");
+    });
+  }
+
+  function csvCell(v) {
+    var s = v === null || v === undefined ? "" : String(v);
+    if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;          // stop spreadsheets reading a cell as a formula
+    return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+  function toCSV(rows) { return rows.map(function (r) { return r.map(csvCell).join(","); }).join("\r\n") + "\r\n"; }
+
+  // Local time with its offset, for "hashed at".
+  function nowLocalISO(date) {
+    var d = date || new Date(), o = -d.getTimezoneOffset(), sg = o >= 0 ? "+" : "-", a = Math.abs(o);
+    function p(n) { return ("0" + n).slice(-2); }
+    return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()) + "T" + p(d.getHours()) + ":" +
+      p(d.getMinutes()) + ":" + p(d.getSeconds()) + sg + p(Math.floor(a / 60)) + ":" + p(a % 60);
+  }
+
+  return {
+    parseCSV: parseCSV, readTable: readTable, normHeader: normHeader, pick: pick, normPhone: normPhone,
+    digits: digits, wallClock: wallClock, zoneOk: zoneOk, localZone: localZone, parseWhen: parseWhen,
+    dayOf: dayOf, show: show, businessDaysAfter: businessDaysAfter, sha256HexJS: sha256HexJS,
+    sha256Hex: sha256Hex, toCSV: toCSV, csvCell: csvCell, nowLocalISO: nowLocalISO
+  };
+})();
+if (typeof module !== "undefined" && module.exports) module.exports = Common;
+
+</script>
+<script>
+// STOP checker: logic only (no page code). Uses Common from common.js.
+// Same rules as the internal sender_check.py:
+//  - keywords STOP, STOPALL, UNSUBSCRIBE, CANCEL, END, QUIT, REVOKE, OPT OUT (47 CFR 64.1200(a)(10)(ii),
+//    amended rule in force 25 Nov 2026; STOPALL / OPTOUT are carrier spellings)
+//  - 10 business days to honour a stop, weekends skipped, holidays NOT skipped
+//  - one send within 5 minutes after a stop is shown as a possible confirmation text
+//  - plain-language replies ("please stop texting me") are listed for a person, never counted
+var StopCheck = (function (C) {
+  "use strict";
+  var HONOR_BUSINESS_DAYS = 10, CONFIRM_MINUTES = 5, RULE_START = "2026-11-25";
+  var KEYWORDS = ["STOP", "STOPALL", "STOP ALL", "UNSUBSCRIBE", "CANCEL", "END", "QUIT", "REVOKE", "OPT OUT", "OPTOUT"];
+  var PLAIN = ["dont text", "don't text", "do not text", "stop texting", "stop messaging", "remove me", "take me off",
+    "no more", "leave me alone", "wrong number", "not interested", "unsubscribe me", "stop sending", "dont message",
+    "don't message", "quit texting", "stop contacting", "dont contact", "don't contact"];
+  var TO = ["to", "to_number", "recipient", "phone_number", "phone", "subscriber_phone_number", "number", "mobile", "destination"];
+  var FROM = ["from", "from_number", "sender", "phone_number", "phone", "subscriber_phone_number", "number", "mobile"];
+  var WHEN = ["sentdate", "sent_date", "date_sent", "sent_at", "timestamp", "date_created", "created_at", "received_at",
+    "datetime", "date_time", "time", "date"];
+  var STOP_WHEN = ["opted_out_at", "unsubscribed_at", "opt_out_date", "sms_marketing_consent_timestamp", "received_at",
+    "date_sent", "sentdate", "sent_date", "timestamp", "created_at", "date_created", "datetime", "date", "time", "when"];
+  var BODY = ["body", "message", "text", "keyword", "content", "message_body"];
+  var DIR = ["direction", "type", "message_direction"];
+  var METHOD = ["method", "channel", "source", "opt_out_method"];
+  var STATUS = ["sms_marketing_consent", "sms_marketing_status", "status"];
+  var FLAG = ["sms_marketing_opted_out", "opted_out", "unsubscribed"];
+  var FAILED = ["failed", "undelivered", "canceled", "cancelled", "blocked"];
+
+  function classify(body) {
+    var b = String(body || "").toUpperCase().replace(/[^A-Z ]/g, "").trim().replace(/\s+/g, " ");
+    if (KEYWORDS.indexOf(b) >= 0) return "VALID";
+    var low = String(body || "").toLowerCase(), words = b.split(" ");
+    if (["STOP", "UNSUBSCRIBE", "CANCEL", "QUIT", "REVOKE", "END"].some(function (w) { return words.indexOf(w) >= 0; }) ||
+        PLAIN.some(function (p) { return low.indexOf(p) >= 0; })) return "CHECK";
+    return "NOT_STOP";
+  }
+
+  function optOutStatus(method, designated) {
+    var m = String(method || "").trim().toLowerCase();
+    if (!m || m === "unknown" || m === "?") return "CHECK";
+    if (!designated.length) return "COUNTS";
+    return designated.indexOf(m) >= 0 ? "COUNTS" : "CONTESTED";
+  }
+
+  function val(raw, heads, key) { return key ? (raw[heads[key]] || "") : ""; }
+
+  function readSends(text, zone) {
+    var t = C.readTable(text), h = t.heads;
+    var to = C.pick(h, TO), wh = C.pick(h, WHEN), dr = C.pick(h, DIR), st = C.pick(h, ["status"]);
+    var bd = C.pick(h, BODY), fr = C.pick(h, ["from", "from_number"]);
+    if (!to || !wh) throw new Error("send log: cannot find number and time columns in: " + t.header.join(", "));
+    var sends = [], inbound = [], bad = [];
+    t.rows.forEach(function (r) {
+      var d = String(val(r.raw, h, dr)).trim().toLowerCase();
+      if (dr && (d.indexOf("in") === 0 || d === "received" || d === "mo" || d === "reply")) {
+        inbound.push({ line: r.line, number: fr ? C.normPhone(val(r.raw, h, fr)) : null, when: C.parseWhen(val(r.raw, h, wh), zone),
+          body: val(r.raw, h, bd), method: "sms reply", source: "send log", row: r.text });
+        return;
+      }
+      if (st && FAILED.indexOf(String(val(r.raw, h, st)).trim().toLowerCase()) >= 0) return;   // never sent
+      var s = { line: r.line, number: C.normPhone(val(r.raw, h, to)), when: C.parseWhen(val(r.raw, h, wh), zone) };
+      (s.number && s.when !== null ? sends : bad).push(s);
+    });
+    return { sends: sends, inbound: inbound, bad: bad };
+  }
+
+  function readStops(text, zone) {
+    var t = C.readTable(text), h = t.heads;
+    var ph = C.pick(h, FROM), wh = C.pick(h, STOP_WHEN), bd = C.pick(h, BODY), md = C.pick(h, METHOD);
+    var sc = C.pick(h, STATUS), fl = C.pick(h, FLAG);
+    if (!ph) throw new Error("opt-out list: cannot find a phone column in: " + t.header.join(", "));
+    var out = [];
+    t.rows.forEach(function (r) {
+      var stx = String(val(r.raw, h, sc)).trim().toLowerCase(), flag = String(val(r.raw, h, fl)).trim().toLowerCase();
+      if (sc && ["subscribed", "subscribe", "never subscribed"].indexOf(stx) >= 0) return;   // still subscribed (Klaviyo shape)
+      if (fl && ["false", "0", "no"].indexOf(flag) >= 0) return;                            // not opted out (Attentive shape)
+      var body = val(r.raw, h, bd);
+      var kind = bd && body.trim() ? classify(body) : "VALID";                             // platform record = stop
+      if (kind === "NOT_STOP") return;
+      var method = md ? String(val(r.raw, h, md)).trim().toLowerCase() : (body.trim() ? "sms reply" : "platform record");
+      out.push({ line: r.line, number: C.normPhone(val(r.raw, h, ph)), when: wh ? C.parseWhen(val(r.raw, h, wh), zone) : null,
+        body: body, kind: kind, method: method, source: "opt-out list", row: r.text });
+    });
+    return out;
+  }
+
+  function earliest(events, designated) {
+    var best = {}, checks = [];
+    events.forEach(function (e) {
+      if (e.kind === "CHECK" || !e.number || e.when === null) { checks.push(e); return; }
+      e.status = optOutStatus(e.method, designated);
+      if (e.status === "CHECK") { checks.push(e); return; }
+      if (!best[e.number] || e.when < best[e.number].when) best[e.number] = e;
+    });
+    return { stops: best, checks: checks };
+  }
+
+  function countFirst(sends, stops) {        // row by row
+    var res = {};
+    Object.keys(stops).forEach(function (num) {
+      var s = stops[num], end = C.businessDaysAfter(s.when, HONOR_BUSINESS_DAYS);
+      var later = sends.filter(function (r) { return r.number === num && r.when > s.when; })
+        .map(function (r) { return r.when; }).sort(function (a, b) { return a - b; });
+      var confirm = later.length && later[0] - s.when <= CONFIRM_MINUTES * 60000 ? 1 : 0;
+      var rest = later.slice(confirm);
+      res[num] = { possible_confirmation: confirm,
+        in_10_bd: rest.filter(function (w) { return C.dayOf(w) <= end; }).length,
+        past_10_bd: rest.filter(function (w) { return C.dayOf(w) > end; }).length };
+    });
+    return res;
+  }
+
+  function countSecond(sends, stops) {       // other way: per-number sorted list + binary search
+    var by = {};
+    sends.forEach(function (r) { (by[r.number] = by[r.number] || []).push(r.when); });
+    function firstAbove(a, x) { var lo = 0, hi = a.length; while (lo < hi) { var m = (lo + hi) >> 1; if (a[m] <= x) lo = m + 1; else hi = m; } return lo; }
+    function firstAtLeast(a, x) { var lo = 0, hi = a.length; while (lo < hi) { var m = (lo + hi) >> 1; if (a[m] < x) lo = m + 1; else hi = m; } return lo; }
+    var tin = 0, tpast = 0;
+    Object.keys(stops).forEach(function (num) {
+      var s = stops[num], ts = (by[num] || []).slice().sort(function (a, b) { return a - b; });
+      var start = firstAbove(ts, s.when);
+      if (start < ts.length && ts[start] - s.when <= CONFIRM_MINUTES * 60000) start++;
+      var cut = Date.parse(C.businessDaysAfter(s.when, HONOR_BUSINESS_DAYS) + "T00:00:00Z") + 86400000;
+      var mid = firstAtLeast(ts, cut);
+      tin += Math.max(0, mid - start); tpast += ts.length - Math.max(mid, start);
+    });
+    return [tin, tpast];
+  }
+
+  // opts: { zone, designated: ["sms reply", ...] }
+  function run(sendsText, stopsText, opts) {
+    opts = opts || {};
+    var zone = opts.zone || "America/New_York";
+    if (!C.zoneOk(zone)) throw new Error("time zone not known: " + zone);
+    var designated = (opts.designated || []).map(function (m) { return String(m).trim().toLowerCase(); }).filter(Boolean);
+    var rs = readSends(sendsText, zone);
+    if (rs.bad.length) throw new Error(rs.bad.length + " send rows could not be read (lines " + rs.bad.slice(0, 20).map(function (b) { return b.line; }).join(", ") + "). Fix them and run again.");
+    var events = [];
+    rs.inbound.forEach(function (e) { var k = classify(e.body); if (k !== "NOT_STOP") { e.kind = k; events.push(e); } });
+    if (stopsText && String(stopsText).trim()) events = events.concat(readStops(stopsText, zone));
+    var es = earliest(events, designated);
+    var first = countFirst(rs.sends, es.stops);
+    var tin = 0, tpast = 0;
+    Object.keys(first).forEach(function (n) { tin += first[n].in_10_bd; tpast += first[n].past_10_bd; });
+    var second = countSecond(rs.sends, es.stops);
+    if (second[0] !== tin || second[1] !== tpast) throw new Error("the two counts differ (" + tin + "/" + tpast + " vs " + second.join("/") + "); nothing shown");
+    var rows = Object.keys(first).sort(function (a, b) {
+      return (first[b].past_10_bd - first[a].past_10_bd) || (first[b].in_10_bd - first[a].in_10_bd) || (a < b ? -1 : a > b ? 1 : 0);
+    }).map(function (n) {
+      var s = es.stops[n];
+      return { number: n, stop_time: C.show(s.when), stop_method: s.method, stop_status: s.status, stop_source: s.source,
+        stop_line: s.line, possible_confirmation: first[n].possible_confirmation,
+        sent_within_10_bd: first[n].in_10_bd, sent_past_10_bd: first[n].past_10_bd };
+    });
+    var dates = rs.sends.map(function (r) { return r.when; });
+    var nums = {}; rs.sends.forEach(function (r) { nums[r.number] = 1; });
+    return {
+      zone: zone, messages_sent: rs.sends.length, numbers_messaged: Object.keys(nums).length,
+      first_send: dates.length ? C.show(Math.min.apply(null, dates)) : "", last_send: dates.length ? C.show(Math.max.apply(null, dates)) : "",
+      stops_found: rows.length,
+      numbers_messaged_after_stop: rows.filter(function (r) { return r.sent_within_10_bd + r.sent_past_10_bd > 0; }).length,
+      sent_within_10_bd: tin, sent_past_10_bd: tpast,
+      past_10_bd_by_contested_method: rows.filter(function (r) { return r.stop_status === "CONTESTED"; }).reduce(function (a, r) { return a + r.sent_past_10_bd; }, 0),
+      possible_confirmations: rows.reduce(function (a, r) { return a + r.possible_confirmation; }, 0),
+      stops_before_rule_start: rows.filter(function (r) { return r.stop_time.slice(0, 10) < RULE_START; }).length,
+      second_count: second, rows: rows,
+      needs_a_person: es.checks.map(function (e) {
+        return { source: e.source, line: e.line, number: e.number || "", when: e.when === null ? "" : C.show(e.when),
+          text: e.body, reason: e.kind === "CHECK" ? "plain-language reply" : !e.number ? "number not readable" : e.when === null ? "no date" : "method unclear" };
+      })
+    };
+  }
+
+  function rowsCSV(res) {
+    var cols = ["number", "stop_time", "stop_method", "stop_status", "stop_source", "stop_line", "possible_confirmation", "sent_within_10_bd", "sent_past_10_bd"];
+    return C.toCSV([cols].concat(res.rows.map(function (r) { return cols.map(function (k) { return r[k]; }); })));
+  }
+  function checksCSV(res) {
+    var cols = ["source", "line", "number", "when", "text", "reason"];
+    return C.toCSV([cols].concat(res.needs_a_person.map(function (r) { return cols.map(function (k) { return r[k]; }); })));
+  }
+
+  return { run: run, classify: classify, rowsCSV: rowsCSV, checksCSV: checksCSV, RULE_START: RULE_START };
+})(typeof Common !== "undefined" ? Common : require("../_shared/common.js"));
+if (typeof module !== "undefined" && module.exports) module.exports = StopCheck;
+
+</script>
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var texts = { 1: "", 2: "" }, last = null;
+  $("zone").value = "America/New_York";
+  function hook(n) {
+    var d = $("d" + n), f = $("f" + n);
+    function load(file) {
+      if (!file) return;
+      file.text().then(function (t) { texts[n] = t; d.textContent = file.name + " (" + file.size + " bytes)"; d.appendChild(f); });
+    }
+    d.addEventListener("click", function () { f.click(); });
+    d.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") f.click(); });
+    f.addEventListener("change", function () { load(f.files[0]); });
+    ["dragenter", "dragover"].forEach(function (t) { d.addEventListener(t, function (e) { e.preventDefault(); d.classList.add("over"); }); });
+    ["dragleave", "drop"].forEach(function (t) { d.addEventListener(t, function (e) { e.preventDefault(); d.classList.remove("over"); }); });
+    d.addEventListener("drop", function (e) { load(e.dataTransfer.files[0]); });
+  }
+  hook(1); hook(2);
+  function save(name, text, type) {
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([text], { type: type || "text/csv" }));
+    a.download = name; document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  }
+  function el(tag, text, cls) { var e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; }
+  function table(cols, rows) {
+    var t = el("table"), tr = el("tr");
+    cols.forEach(function (c) { tr.appendChild(el("th", c[1])); }); t.appendChild(tr);
+    rows.forEach(function (r) { var x = el("tr"); cols.forEach(function (c) { x.appendChild(el("td", String(r[c[0]]))); }); t.appendChild(x); });
+    return t;
+  }
+  $("go").onclick = function () {
+    var out = $("out"); out.textContent = "";
+    try {
+      if (!texts[1]) throw new Error("Add a send log first.");
+      var r = StopCheck.run(texts[1], texts[2], { zone: $("zone").value.trim(), designated: $("methods").value.split(",") });
+      last = r;
+      out.appendChild(el("p", r.sent_past_10_bd + " sends past 10 business days after a STOP, " + r.sent_within_10_bd + " inside 10 business days (counted two ways, they match).", "big"));
+      [["Messages sent", r.messages_sent], ["Numbers messaged", r.numbers_messaged], ["Period", r.first_send + " to " + r.last_send + " (" + r.zone + ")"],
+       ["STOPs found", r.stops_found], ["Numbers messaged after their STOP", r.numbers_messaged_after_stop],
+       ["Past 10 business days where the stop came by another channel (CONTESTED)", r.past_10_bd_by_contested_method],
+       ["Possible confirmation texts (not counted)", r.possible_confirmations], ["STOPs before 25 Nov 2026", r.stops_before_rule_start],
+       ["Replies a person should read", r.needs_a_person.length]].forEach(function (p) { out.appendChild(el("div", p[0] + ": " + p[1])); });
+      out.appendChild(table([["number", "Number"], ["stop_time", "STOP time"], ["stop_method", "Method"], ["stop_status", "Status"],
+        ["possible_confirmation", "Confirm"], ["sent_within_10_bd", "Inside 10 bd"], ["sent_past_10_bd", "Past 10 bd"]], r.rows));
+      if (r.needs_a_person.length) {
+        out.appendChild(el("p", "For a person to read:"));
+        out.appendChild(table([["source", "File"], ["line", "Line"], ["number", "Number"], ["when", "When"], ["text", "Text"], ["reason", "Why"]], r.needs_a_person));
+      }
+      var b1 = el("button", "Download per-number table (CSV)"); b1.onclick = function () { save("after-stop.csv", StopCheck.rowsCSV(last)); };
+      var b2 = el("button", "Download rows to read (CSV)"); b2.onclick = function () { save("rows-to-read.csv", StopCheck.checksCSV(last)); };
+      var b3 = el("button", "Download summary (JSON)"); b3.onclick = function () { save("summary.json", JSON.stringify(last, null, 2) + "\n", "application/json"); };
+      out.appendChild(b1); out.appendChild(b2); out.appendChild(b3);
+    } catch (e) { out.appendChild(el("p", e.message, "err")); }
+  };
+})();
+</script>
+
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="foot-cols">
+      <div class="foot-brand">
+        <p class="foot-line">ActaSeal, Mumbai.</p>
+        <dl class="foot-contacts">
+          <dt>Write</dt><dd><a href="mailto:xavier@actaseal.com">xavier@actaseal.com</a></dd>
+          <dt>Security</dt><dd><a href="mailto:security@actaseal.com">security@actaseal.com</a></dd>
+        </dl>
+      </div>
+      <div>
+        <h2>Company</h2>
+        <ul>
+          <li><a href="/about/">About</a></li>
+          <li><a href="/security/">Security</a></li>
+          <li><a href="/standards/">Standards and open source</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>Elsewhere</h2>
+        <ul>
+          <li><a href="https://www.linkedin.com/company/actaseal/">LinkedIn</a></li>
+          <li><a href="https://github.com/actaseal">GitHub</a></li>
+          <li><a href="https://xaviergoshi.substack.com/">Substack</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span class="copy">&copy; 2026 ActaSeal. All rights reserved.</span>
+      <ul class="foot-legal">
+        <li><a href="/legal/terms.html">Terms</a></li>
+        <li><a href="/legal/privacy.html">Privacy</a></li>
+        <li><a href="/legal/dpa.html">DPA</a></li>
+        <li><a href="/legal/subprocessors.html">Sub-processors</a></li>
+        <li><a href="/accessibility/">Accessibility</a></li>
+      </ul>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

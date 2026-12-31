@@ -72,3 +72,21 @@ def test_verify_page_has_the_offline_steps():
     raw = _read("verify/index.html")
     assert "pip install actaseal-verify" in raw and "python -m verify packet" in raw
     assert "https://actaseal.com/verify/" in _read("sitemap.xml")
+
+
+def test_stop_check_is_unlisted_and_offline():
+    raw = _read("stop-check/index.html")
+    assert 'name="robots" content="noindex"' in raw and "connect-src 'none'" in raw
+    assert "/stop-check/" not in _read("sitemap.xml")
+    for p in ROOT.rglob("*.html"):
+        if ".git" in p.parts or "tests" in p.parts:
+            continue
+        assert 'href="/stop-check/' not in p.read_text(encoding="utf-8"), p
+
+
+def test_verify_page_checks_in_the_browser_without_network():
+    raw = _read("verify/index.html")
+    assert "connect-src 'none'" in raw and "still needs actaseal-verify" in raw
+    scripts = " ".join(re.findall(r"<script>(.*?)</script>", raw, flags=re.S))
+    for word in ("fetch(", "XMLHttpRequest", "WebSocket", "sendBeacon", "EventSource"):
+        assert word not in scripts, word

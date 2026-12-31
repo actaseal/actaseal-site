@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" href="/brand/actaseal-favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -39,7 +40,22 @@
   <h1>Check an ActaSeal record yourself, without trusting us</h1>
   <p class="lede">Anyone who gets an ActaSeal record, including the other side, can check it on their own computer with the open-source
   checker. No account, and nothing is sent to us.</p>
-  <h2>Three steps</h2>
+  <h2>Check files against their fingerprint list</h2>
+  <p>Drop the list the call hasher made (the CSV, the JSON or the sha256sum file) together with the files. Each file is fingerprinted again in your browser and compared. Nothing is uploaded.</p>
+  <div id="v-drop" tabindex="0" role="button" aria-label="Choose the list and the files" style="border:2px dashed var(--accent);border-radius:10px;min-height:140px;padding:20px;text-align:center;cursor:pointer;background:rgba(122,31,43,.045);display:flex;flex-direction:column;justify-content:center;gap:4px">
+    <strong>Drag and drop the fingerprint list and the files here</strong>
+    <span class="small" style="color:var(--muted)">or click to choose. You can add more files later.</span>
+    <input id="v-pick" type="file" multiple hidden>
+  </div>
+  <p id="v-status" class="small" aria-live="polite" style="color:var(--muted)"></p>
+  <table id="v-table" hidden style="border-collapse:collapse;width:100%;font-size:14px;margin:8px 0">
+    <thead><tr><th style="text-align:left;border-bottom:1px solid var(--rule);padding:6px">File</th><th style="text-align:left;border-bottom:1px solid var(--rule);padding:6px">Result</th></tr></thead>
+    <tbody></tbody>
+  </table>
+  <p class="small" style="color:var(--muted)">This checks that each file matches its fingerprint. Checking the signature and timestamp still needs actaseal-verify (below).</p>
+
+  <h2>Full check with actaseal-verify</h2>
+  <h3>Three steps</h3>
   <ol class="plain-steps">
     <li>Install the checker: <code>pip install actaseal-verify</code></li>
     <li>Unzip the record you were given: <code>unzip your-packet.zip -d packet</code></li>
@@ -51,6 +67,75 @@
   <p>&ldquo;Sencor independently reproduced actaseal-verify 1.0.3&rsquo;s results on its own test packets.&rdquo; &mdash; Darren Wright, Sencor</p>
   <p>Only want to fingerprint your own files? <a href="/hasher/">Use the call hasher</a> in your browser.</p>
 </section>
+<script>
+(function () {
+  "use strict";
+  var byId = function (id) { return document.getElementById(id); };
+  var expected = null, listName = "", got = {};
+  function hex(buf) { return Array.prototype.map.call(new Uint8Array(buf), function (b) { return ("0" + b.toString(16)).slice(-2); }).join(""); }
+  function csvRows(text) {
+    var rows = [], row = [], f = "", q = false, i, c;
+    for (i = 0; i < text.length; i++) {
+      c = text[i];
+      if (q) { if (c === '"') { if (text[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += c; }
+      else if (c === '"') q = true;
+      else if (c === ",") { row.push(f); f = ""; }
+      else if (c === "\n" || c === "\r") { if (c === "\r" && text[i + 1] === "\n") i++; row.push(f); rows.push(row); row = []; f = ""; }
+      else f += c;
+    }
+    if (f !== "" || row.length) { row.push(f); rows.push(row); }
+    return rows;
+  }
+  function parseList(name, text) {
+    var out = {}, n = 0, t = text.replace(/^\ufeff/, "");
+    if (/\.json$/i.test(name) || /^\s*\{/.test(t)) {
+      var j = JSON.parse(t); (j.files || []).forEach(function (r) { if (r && r.name && /^[0-9a-f]{64}$/i.test(r.sha256 || "")) { out[r.name] = r.sha256.toLowerCase(); n++; } });
+    } else if (/^[0-9a-f]{64}\s+\*?\S/i.test(t.trim())) {
+      t.split(/\r?\n/).forEach(function (l) { var m = /^([0-9a-f]{64})\s+\*?(.+)$/i.exec(l.trim()); if (m) { out[m[2]] = m[1].toLowerCase(); n++; } });
+    } else {
+      var rows = csvRows(t), h = rows[0] || [], ni = h.indexOf("name"), hi = h.indexOf("sha256");
+      if (ni < 0 || hi < 0) return null;
+      rows.slice(1).forEach(function (r) { if (r[ni] && /^[0-9a-f]{64}$/i.test(r[hi] || "")) { out[r[ni]] = r[hi].toLowerCase(); n++; } });
+    }
+    return n ? out : null;
+  }
+  function render() {
+    var tb = document.querySelector("#v-table tbody"); tb.textContent = "";
+    if (!expected) { byId("v-status").textContent = Object.keys(got).length ? "Add the fingerprint list (CSV, JSON or sha256sum file) to compare." : ""; return; }
+    var ok = 0, bad = 0, miss = 0;
+    function row(name, res) { var tr = document.createElement("tr"), a = document.createElement("td"), b = document.createElement("td"); a.textContent = name; b.textContent = res; a.style.padding = b.style.padding = "6px"; a.style.borderBottom = b.style.borderBottom = "1px solid var(--rule)"; a.style.wordBreak = "break-all"; tr.appendChild(a); tr.appendChild(b); tb.appendChild(tr); }
+    Object.keys(expected).forEach(function (name) {
+      if (!(name in got)) { miss++; row(name, "missing"); }
+      else if (got[name] === expected[name]) { ok++; row(name, "matches"); }
+      else { bad++; row(name, "does not match"); }
+    });
+    Object.keys(got).forEach(function (name) { if (!(name in expected)) row(name, "not in the list"); });
+    byId("v-table").hidden = false;
+    byId("v-status").textContent = "List: " + listName + ". " + ok + " match, " + bad + " do not match, " + miss + " missing. 0 bytes uploaded.";
+  }
+  function add(files) {
+    if (!window.crypto || !crypto.subtle) { byId("v-status").textContent = "This browser cannot fingerprint files here. Use actaseal-verify below."; return; }
+    var jobs = Array.prototype.map.call(files, function (f) {
+      return f.arrayBuffer().then(function (b) {
+        var looksList = /\.(csv|json|sha256|txt)$/i.test(f.name) && b.byteLength < 5e6;
+        if (looksList) {
+          var parsed = null;
+          try { parsed = parseList(f.name, new TextDecoder("utf-8").decode(b)); } catch (e) { parsed = null; }
+          if (parsed) { expected = parsed; listName = f.name; return; }
+        }
+        return crypto.subtle.digest("SHA-256", b).then(function (h) { got[f.name] = hex(h); });
+      });
+    });
+    Promise.all(jobs).then(render).catch(function (e) { byId("v-status").textContent = "Could not read a file: " + e.message; });
+  }
+  var drop = byId("v-drop");
+  drop.addEventListener("click", function () { byId("v-pick").click(); });
+  drop.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); byId("v-pick").click(); } });
+  byId("v-pick").addEventListener("change", function (e) { add(e.target.files); e.target.value = ""; });
+  ["dragenter", "dragover"].forEach(function (t) { drop.addEventListener(t, function (e) { e.preventDefault(); }); });
+  drop.addEventListener("drop", function (e) { e.preventDefault(); add(e.dataTransfer.files); });
+})();
+</script>
 </main>
 
 <footer class="site-foot">
