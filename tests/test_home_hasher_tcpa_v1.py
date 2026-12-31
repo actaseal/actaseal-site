@@ -17,7 +17,10 @@ def _read(rel):
 def test_home_is_one_line_and_points_at_the_hasher_and_verifier():
     home = _read("index.html")
     assert len(re.findall(r"<h1\b", home)) == 1
-    assert "Records the other side can check for themselves, offline, without trusting us." in home
+    assert "the other side can challenge" in home and "Content-Security-Policy" in home and "connect-src 'none'" in home
+    scripts = " ".join(re.findall(r"<script>(.*?)</script>", home, flags=re.S))
+    for word in ("fetch(", "XMLHttpRequest", "WebSocket", "sendBeacon", "EventSource"):
+        assert word not in scripts, word
     assert 'href="/hasher/"' in home
     assert "https://pypi.org/project/actaseal-verify/" in home
     assert 'href="/nbfc/"' in home

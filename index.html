@@ -3,10 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" href="/brand/actaseal-favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<title>ActaSeal: records the other side can check for themselves &middot; ActaSeal</title>
+<title>ActaSeal: call records the other side can check for themselves &middot; ActaSeal</title>
 <link rel="stylesheet" href="css/base.css?v=20261227">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="ActaSeal">
@@ -22,41 +23,145 @@
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Organization", "name": "ActaSeal", "url": "https://actaseal.com/", "logo": "https://actaseal.com/apple-touch-icon.png", "email": "xavier@actaseal.com", "sameAs": ["https://www.linkedin.com/company/actaseal/", "https://github.com/actaseal"]}</script>
 </head>
 <body>
-<header class="site-head">
+<header class="site-head home-sticky">
   <div class="wrap">
     <div class="wordmark"><a href="/" class="logo-link"><picture><source media="(prefers-color-scheme: dark)" srcset="/brand/actaseal-lockup-paper.svg"><img src="/brand/actaseal-lockup-oxblood.svg" alt="ActaSeal" width="148" height="37"></picture></a></div>
     <nav class="site-nav">
       <ul>
         <li><a href="/hasher/">Call hasher</a></li>
-        <li><a href="/about/">About</a></li>
-        <li><a href="mailto:xavier@actaseal.com" class="nav-cta">Write to us</a></li>
+        <li><a href="/#verify">Verify offline</a></li>
+        <li><a href="mailto:xavier@actaseal.com?subject=TCPA%20case%20folder" class="nav-cta">Send a case folder</a></li>
       </ul>
     </nav>
   </div>
 </header>
 
-<main class="wrap">
-<section style="padding:40px 0 64px;max-width:760px">
-  <h1>Records the other side can check for themselves, offline, without trusting us.</h1>
-  <p style="font-size:20px;margin-top:-4px">Put a fingerprint on every file the moment it&rsquo;s saved, so any later change shows up &mdash; for call logs, opt-outs, payment disputes and AI agent actions.</p>
-  <div style="border:2px solid var(--accent);background:var(--paper-raised);padding:18px 20px;margin:22px 0 8px">
-    <p style="margin:0 0 12px;font-size:19px"><strong>For TCPA lawyers:</strong> don&rsquo;t let a case turn on call records nobody can authenticate.</p>
-    <div class="cta-row" style="margin:0">
-      <a class="cta-line" href="mailto:xavier@actaseal.com?subject=TCPA%20case%20file">Send one case folder &mdash; case file back within 24 hours, first 2 cases free</a>
-      <a class="cta-secondary" href="/hasher/">Try the call hasher</a>
-    </div>
-    <p class="small" style="margin:10px 0 0"><a href="/tcpa/">How it works</a></p>
+<main>
+<style>
+header.home-sticky { position: sticky; top: 0; z-index: 20; background: var(--paper); padding: 14px 0; }
+nav.site-nav a.nav-cta { border-radius: 999px; padding: 7px 16px; }
+.h-wrap { max-width: var(--max); margin: 0 auto; padding: 0 28px; }
+.h-hero { display: grid; grid-template-columns: 1.05fr 1fr; gap: 44px; align-items: start; padding: 48px 0 40px; }
+.h-eyebrow { display: inline-block; font-family: var(--mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); border: 1px solid var(--accent); border-radius: 999px; padding: 4px 12px; margin: 0 0 18px; }
+.h-hero h1 { font-size: clamp(32px, 4.4vw, 50px); line-height: 1.08; margin: 0 0 16px; }
+.h-sub { font-size: 18px; color: var(--muted); margin: 0 0 24px; max-width: 34em; }
+.h-btn { display: inline-block; background: var(--accent); color: var(--accent-ink) !important; text-decoration: none; font-weight: 600; font-size: 16px; padding: 13px 22px; border-radius: 8px; }
+.h-btn:hover { opacity: .92; }
+.h-micro { font-size: 14px; color: var(--muted); margin: 10px 0 0; }
+.h-card { background: var(--paper-raised); border: 1px solid var(--rule); border-radius: 12px; box-shadow: 0 6px 24px rgba(0,0,0,.06); overflow: hidden; }
+.h-tabs { display: flex; border-bottom: 1px solid var(--rule); }
+.h-tabs button { flex: 1; font: inherit; font-size: 15px; font-weight: 600; padding: 12px; background: none; border: 0; border-bottom: 3px solid transparent; color: var(--muted); cursor: pointer; min-height: 44px; }
+.h-tabs button[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
+.h-panel { padding: 18px; }
+.h-panel[hidden] { display: none; }
+#h-drop { border: 2px dashed var(--accent); border-radius: 10px; padding: 28px 16px; text-align: center; cursor: pointer; }
+#h-drop.over, #h-drop:focus { outline: 3px solid var(--accent); outline-offset: 2px; }
+#h-drop strong { display: block; font-size: 16px; margin-bottom: 4px; }
+#h-drop span { font-size: 14px; color: var(--muted); }
+#h-list { list-style: none; margin: 14px 0 0; padding: 0; max-height: 220px; overflow: auto; }
+#h-list li { border-top: 1px solid var(--rule); padding: 8px 0; font-size: 13px; }
+#h-list code { font-family: var(--mono); font-size: 12px; word-break: break-all; display: block; color: var(--muted); }
+.h-small { font-size: 13px; color: var(--muted); margin: 12px 0 0; }
+.h-panel pre { background: var(--mono-bg); color: var(--mono-fg); font: 13px/1.5 var(--mono); padding: 12px; border-radius: 8px; overflow-x: auto; margin: 10px 0; }
+.h-strip { background: var(--paper-raised); border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+.h-strip .h-wrap { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; padding-top: 26px; padding-bottom: 26px; }
+.h-strip h3 { font-family: var(--mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 6px; }
+.h-strip p { margin: 0; font-size: 15px; }
+.h-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; padding: 44px 0 56px; }
+.h-cards article { border: 1px solid var(--rule); border-radius: 12px; padding: 20px; background: var(--paper-raised); }
+.h-cards h3 { margin: 0 0 8px; font-size: 18px; }
+.h-cards p { margin: 0; font-size: 15px; color: var(--muted); }
+@media (max-width: 860px) {
+  .h-hero, .h-strip .h-wrap, .h-cards { grid-template-columns: 1fr; }
+  .h-hero { gap: 28px; padding-top: 28px; }
+  .h-wrap { padding: 0 18px; }
+}
+</style>
+
+<div class="h-wrap">
+<section class="h-hero">
+  <div>
+    <p class="h-eyebrow">For TCPA litigation</p>
+    <h1>Don&rsquo;t let a case turn on call records the other side can challenge.</h1>
+    <p class="h-sub">Put a SHA-256 fingerprint and a date on every call log, text screenshot and voicemail the day your client hands them over.</p>
+    <a class="h-btn" href="mailto:xavier@actaseal.com?subject=TCPA%20case%20folder">Send one case folder (first 2 free)</a>
+    <p class="h-micro">Case file back within 24 hours. Nothing to install. <a href="/tcpa/">How it works</a></p>
   </div>
-  <p class="lede" style="margin-top:28px">The call hasher is free: drop call logs, screenshots, voicemails and texts, and you get a dated
-  list with a fingerprint for each file, made in your browser. Your files never leave your device.</p>
-  <aside style="border-top:1px solid var(--rule);margin-top:32px;padding-top:18px">
-  <h2 style="font-size:17px;margin:0 0 8px">Independent check</h2>
-  <p>&ldquo;Sencor independently reproduced actaseal-verify 1.0.3&rsquo;s results on its own test packets.&rdquo; &mdash; Darren Wright, Sencor</p>
-  <p class="small">Got an ActaSeal record? Check it yourself, offline, with the open verifier:
-  <a href="https://pypi.org/project/actaseal-verify/">actaseal-verify on PyPI</a>.</p>
-  <p class="small">The record format is written up as an individual IETF Internet-Draft, discussed in the SCITT working group: <a href="https://datatracker.ietf.org/doc/draft-xg-payment-dispute-profile/">draft-xg-payment-dispute-profile-04</a>.</p>
-  </aside>
+
+  <div class="h-card" id="verify">
+    <div class="h-tabs" role="tablist">
+      <button type="button" role="tab" id="t-seal" aria-selected="true" aria-controls="p-seal">Fingerprint files</button>
+      <button type="button" role="tab" id="t-verify" aria-selected="false" aria-controls="p-verify">Verify offline</button>
+    </div>
+    <div class="h-panel" id="p-seal" role="tabpanel" aria-labelledby="t-seal">
+      <div id="h-drop" tabindex="0"><strong>Drop call logs, screenshots or voicemails</strong><span>Hashed in your browser. Nothing is uploaded.</span><input id="h-pick" type="file" multiple hidden></div>
+      <ul id="h-list" aria-live="polite"></ul>
+      <p class="h-small">Need the dated list as a file, a call count or a draft declaration? <a href="/hasher/">Open the full call hasher</a>.</p>
+    </div>
+    <div class="h-panel" id="p-verify" role="tabpanel" aria-labelledby="t-verify" hidden>
+      <p style="margin:0">Got an ActaSeal record? Check it on your own computer, without trusting us, with the open checker:</p>
+<pre>pip install actaseal-verify
+unzip your-packet.zip -d packet
+python -m verify packet</pre>
+      <p class="h-small">It prints which check passed or failed. <a href="https://pypi.org/project/actaseal-verify/">actaseal-verify on PyPI</a></p>
+    </div>
+  </div>
 </section>
+</div>
+
+<section class="h-strip">
+  <div class="h-wrap">
+    <div><h3>Independent reproduction</h3><p>&ldquo;Sencor independently reproduced actaseal-verify 1.0.3&rsquo;s results on its own test packets.&rdquo; &mdash; Darren Wright, Sencor</p></div>
+    <div><h3>Open format</h3><p>Published as an individual IETF Internet-Draft, discussed in the SCITT working group: <a href="https://datatracker.ietf.org/doc/draft-xg-payment-dispute-profile/">draft-xg-payment-dispute-profile-04</a>.</p></div>
+    <div><h3>Open checker</h3><p>Open-source checker on PyPI: <a href="https://pypi.org/project/actaseal-verify/">actaseal-verify</a>.</p></div>
+  </div>
+</section>
+
+<div class="h-wrap">
+<section class="h-cards">
+  <article><h3>Close the gap from <em>Nock v. PalmCo</em></h3><p>Every file gets a fingerprint and a date at intake, so you can show later that a copy is unchanged.</p></article>
+  <article><h3>One dated case file</h3><p>Instead of messy exports and hand-made timelines: every call and text in date order, with the file it came from.</p></article>
+  <article><h3>The same record, later</h3><p>The same kind of record works for opt-out logs, payment disputes and AI agent actions.</p></article>
+</section>
+<p class="small" style="margin:0 0 40px;color:var(--muted)">A fingerprint shows a later copy is the same, byte for byte. It does not show who made a file, when a call happened, or that it is true.</p>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var byId = function (id) { return document.getElementById(id); };
+  var tabs = [["t-seal", "p-seal"], ["t-verify", "p-verify"]];
+  function show(i) {
+    tabs.forEach(function (t, j) { byId(t[0]).setAttribute("aria-selected", String(i === j)); byId(t[1]).hidden = i !== j; });
+  }
+  byId("t-seal").onclick = function () { show(0); };
+  byId("t-verify").onclick = function () { show(1); };
+  if (location.hash === "#verify") show(1);
+  window.addEventListener("hashchange", function () { if (location.hash === "#verify") show(1); });
+  function hex(buf) { return Array.prototype.map.call(new Uint8Array(buf), function (b) { return ("0" + b.toString(16)).slice(-2); }).join(""); }
+  function stamp() {
+    var d = new Date(), o = -d.getTimezoneOffset(), s = o >= 0 ? "+" : "-", p = function (n) { return ("0" + Math.floor(Math.abs(n))).slice(-2); };
+    return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()) + " " + p(d.getHours()) + ":" + p(d.getMinutes()) + ":" + p(d.getSeconds()) + " " + s + p(o / 60) + ":" + p(o % 60);
+  }
+  function add(files) {
+    if (!window.crypto || !crypto.subtle) { var li = document.createElement("li"); li.textContent = "This browser cannot hash here. Use the full call hasher."; byId("h-list").appendChild(li); return; }
+    Array.prototype.forEach.call(files, function (f) {
+      f.arrayBuffer().then(function (b) { return crypto.subtle.digest("SHA-256", b); }).then(function (h) {
+        var li = document.createElement("li"), c = document.createElement("code");
+        li.textContent = f.name + " \u00b7 " + f.size + " bytes \u00b7 " + stamp();
+        c.textContent = hex(h); li.appendChild(c); byId("h-list").appendChild(li);
+      });
+    });
+  }
+  var drop = byId("h-drop");
+  drop.addEventListener("click", function () { byId("h-pick").click(); });
+  drop.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); byId("h-pick").click(); } });
+  byId("h-pick").addEventListener("change", function (e) { add(e.target.files); e.target.value = ""; });
+  ["dragenter", "dragover"].forEach(function (t) { drop.addEventListener(t, function (e) { e.preventDefault(); drop.classList.add("over"); }); });
+  ["dragleave", "drop"].forEach(function (t) { drop.addEventListener(t, function (e) { e.preventDefault(); drop.classList.remove("over"); }); });
+  drop.addEventListener("drop", function (e) { add(e.dataTransfer.files); });
+})();
+</script>
 </main>
 
 <footer class="site-foot">

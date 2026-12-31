@@ -14,7 +14,9 @@ def page(rel):
 
 
 def test_the_homepage_moves_with_css_only_and_respects_reduced_motion():
-    src, css = page("index.html"), page("css/base.css")
+    # 31 Dec 2026: the home page carries the in-browser hasher (one script, no network, checked in
+    # test_home_hasher_tcpa_v1); the old script-free home page now lives at /nbfc/.
+    src, css = page("nbfc/index.html"), page("css/base.css")
     assert "<script" not in re.sub(r'<script type="application/ld\+json">.*?</script>', "", src, flags=re.S).lower()
     assert "@keyframes" in css and "prefers-reduced-motion: reduce" in css
     assert "animation-timeline: view()" in css and "@supports (animation-timeline: view())" in css
