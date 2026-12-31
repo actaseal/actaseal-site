@@ -1,0 +1,568 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" href="/brand/actaseal-favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<title>Call record hasher: a fingerprint for every call file &middot; ActaSeal</title>
+<link rel="stylesheet" href="../css/base.css?v=20261227">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ActaSeal">
+<meta property="og:title" content="Call record hasher: a fingerprint for every call file">
+<meta property="og:description" content="Make a dated list of your call logs, screenshots, voicemails and texts, with a SHA-256 fingerprint for each file. It runs in your browser and your files never leave your device. Free.">
+<meta property="og:url" content="https://actaseal.com/hasher/">
+<meta property="og:image" content="https://actaseal.com/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Call record hasher: a fingerprint for every call file">
+<meta name="twitter:description" content="Make a dated list of your call logs, screenshots, voicemails and texts, with a SHA-256 fingerprint for each file. It runs in your browser and your files never leave your device. Free.">
+<meta name="twitter:image" content="https://actaseal.com/og-image.png">
+<meta name="description" content="Make a dated list of your call logs, screenshots, voicemails and texts, with a SHA-256 fingerprint for each file. It runs in your browser and your files never leave your device. Free.">
+</head>
+<body>
+<header class="site-head">
+  <div class="wrap">
+    <div class="wordmark"><a href="/" class="logo-link"><picture><source media="(prefers-color-scheme: dark)" srcset="/brand/actaseal-lockup-paper.svg"><img src="/brand/actaseal-lockup-oxblood.svg" alt="ActaSeal" width="148" height="37"></picture></a></div>
+    <nav class="site-nav">
+      <ul>
+        <li><a href="/call-test/">Call test</a></li>
+        <li><a href="/price/">Price</a></li>
+        <li><a href="/#law">What the law asks</a></li>
+        <li><a href="/about/">About</a></li>
+        <li><a href="mailto:xavier@actaseal.com" class="nav-cta">Write to us</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap" id="hasher">
+
+<style>
+#hasher { max-width: 960px; }
+#hasher .note { color: var(--muted); font-size: 15px; }
+#hasher #drop { border: 2px dashed var(--accent); padding: 32px 20px; text-align: center; margin: 18px 0; cursor: pointer; background: var(--paper-raised); font-weight: 600; min-height: 44px; }
+#hasher #drop.over, #hasher #drop:focus { outline: 3px solid var(--accent); outline-offset: 2px; }
+#hasher table { border-collapse: collapse; width: 100%; font-size: 14px; margin: 12px 0; }
+#hasher th, #hasher td { border-bottom: 1px solid var(--rule); padding: 8px 6px; text-align: left; vertical-align: top; }
+#hasher td.h { font-family: var(--mono); word-break: break-all; font-size: 13px; }
+#hasher button { font: inherit; font-size: 15px; font-weight: 600; min-height: 44px; padding: 8px 16px; margin: 4px 8px 4px 0; border: 2px solid var(--accent); background: transparent; color: var(--accent); cursor: pointer; }
+#hasher fieldset { border: 1px solid var(--rule); background: var(--paper-raised); padding: 16px 18px; margin: 20px 0; }
+#hasher legend { font-weight: 600; padding: 0 6px; }
+#hasher label { display: inline-block; margin: 6px 14px 6px 0; }
+#hasher input[type=text], #hasher select { font: inherit; padding: 6px; border: 1px solid var(--rule); background: var(--paper); color: var(--ink); }
+#hasher textarea { width: 100%; height: 280px; font: 13px var(--mono); background: var(--paper); color: var(--ink); border: 1px solid var(--rule); }
+#hasher .err { color: var(--accent); font-weight: 600; }
+#hasher ul.how { max-width: 760px; }
+</style>
+<p class="kicker" style="margin-top:20px">Free tool</p>
+<h1>A fingerprint for every call file</h1>
+<p class="lede">Drop your call logs, screenshots, voicemails and texts. You get a dated list with a SHA-256 fingerprint
+for each file. It all happens in your browser: your files never leave your device, and this page sends nothing anywhere.</p>
+<ul class="how">
+  <li>Keep the list with the files. If anyone later asks whether a file was changed, hash the copy again and compare.</li>
+  <li>Download the list as CSV, JSON, or a file that <code>sha256sum -c</code> can check.</li>
+  <li>Drop a CSV call log to count calls and texts, kept apart, and calls after a stop date you enter.</li>
+</ul>
+
+
+
+<div id="drop" tabindex="0">Drop files here, or click to choose<input id="pick" type="file" multiple hidden></div>
+
+<div id="status" class="note"></div>
+<table id="list" hidden>
+  <thead><tr><th>#</th><th>File</th><th>Size (bytes)</th><th>SHA-256</th><th>Hashed at (this device's time)</th></tr></thead>
+  <tbody></tbody>
+</table>
+<div id="exports" hidden>
+  <button id="csv">Download list (CSV)</button>
+  <button id="json">Download list (JSON)</button>
+  <button id="sum">Download sha256sum file</button>
+  <button id="clear">Clear</button>
+  <p class="note">A hash shows a later copy is byte-for-byte the same as the file hashed here. It does not show who made the file, when a call happened, or that its contents are true.</p>
+</div>
+
+<fieldset id="logbox" hidden>
+  <legend>Call log count (from a CSV you dropped)</legend>
+  <label>CSV file <select id="logfile"></select></label>
+  <label>Time zone <input id="zone" type="text" size="18"></label><br>
+  <label>"Stop" date-time (optional) <input id="stop" type="text" size="24" placeholder="2026-10-05 10:15"></label>
+  <label>Caller numbers to count (optional) <input id="callers" type="text" size="28" placeholder="555-0111, 555-0119"></label>
+  <button id="count">Count</button>
+  <div id="logout"></div>
+</fieldset>
+
+<fieldset id="declbox" hidden>
+  <legend>Declaration template (edit before any use)</legend>
+  <p class="note">A starting draft for a lawyer to edit. The blanks in [BRACKETS] are for the person who handled the files. Not legal advice.</p>
+  <textarea id="decl"></textarea><br>
+  <button id="decldl">Download template (.txt)</button>
+</fieldset>
+
+<script>
+// Shared helpers for the ActaSeal free browser tools.
+// Runs inside the page and in node tests. No network calls anywhere.
+var Common = (function () {
+  "use strict";
+
+  // CSV reader: quotes, doubled quotes, CRLF, leading BOM.
+  function parseCSV(text) {
+    text = String(text || "").replace(/^\uFEFF/, "");
+    var rows = [], row = [], field = "", i = 0, q = false, c;
+    while (i < text.length) {
+      c = text[i];
+      if (q) {
+        if (c === '"') {
+          if (text[i + 1] === '"') { field += '"'; i += 2; continue; }
+          q = false; i++; continue;
+        }
+        field += c; i++; continue;
+      }
+      if (c === '"') { q = true; i++; continue; }
+      if (c === ",") { row.push(field); field = ""; i++; continue; }
+      if (c === "\r") { i++; continue; }
+      if (c === "\n") { row.push(field); rows.push(row); row = []; field = ""; i++; continue; }
+      field += c; i++;
+    }
+    if (field !== "" || row.length) { row.push(field); rows.push(row); }
+    return rows.filter(function (r) { return !(r.length === 1 && r[0].trim() === ""); });
+  }
+
+  // Header row + objects, with a cleaned header map (clean name -> real name).
+  function readTable(text) {
+    var rows = parseCSV(text);
+    if (!rows.length) throw new Error("file has no header row");
+    var header = rows[0], heads = {};
+    header.forEach(function (h) { var n = normHeader(h); if (n && !(n in heads)) heads[n] = h; });
+    var out = [];
+    for (var r = 1; r < rows.length; r++) {
+      var o = {};
+      header.forEach(function (h, j) { o[h] = rows[r][j] === undefined ? "" : rows[r][j]; });
+      out.push({ line: r + 1, raw: o, text: header.map(function (h) { return o[h]; }).join(",") });
+    }
+    return { heads: heads, header: header, rows: out };
+  }
+
+  function normHeader(h) {
+    return String(h || "").trim().toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "");
+  }
+
+  function pick(heads, names) {
+    for (var i = 0; i < names.length; i++) if (names[i] in heads) return names[i];
+    return null;
+  }
+
+  // US numbers: 10 digits, a leading 1 dropped. Anything else: null.
+  function normPhone(raw) {
+    var d = String(raw || "").replace(/\D/g, "");
+    if (d.length === 11 && d[0] === "1") d = d.slice(1);
+    return d.length === 10 ? d : null;
+  }
+
+  // Looser form for matching short or foreign numbers: digits only.
+  function digits(raw) {
+    var d = String(raw || "").replace(/\D/g, "");
+    if (d.length === 11 && d[0] === "1") d = d.slice(1);
+    return d;
+  }
+
+  // Times are kept as "wall clock in the chosen zone", stored as a UTC millisecond
+  // number of that wall clock. Comparisons and calendar days then work in that zone.
+  var fmtCache = {};
+  function wallClock(instantMs, zone) {
+    var f = fmtCache[zone];
+    if (!f) {
+      f = fmtCache[zone] = new Intl.DateTimeFormat("en-US", {
+        timeZone: zone, hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit",
+        hour: "2-digit", minute: "2-digit", second: "2-digit"
+      });
+    }
+    var p = {};
+    f.formatToParts(new Date(instantMs)).forEach(function (x) { p[x.type] = x.value; });
+    return Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour % 24, +p.minute, +p.second);
+  }
+
+  function zoneOk(zone) {
+    try { new Intl.DateTimeFormat("en-US", { timeZone: zone }); return true; } catch (e) { return false; }
+  }
+
+  function localZone() {
+    try { return Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC"; } catch (e) { return "UTC"; }
+  }
+
+  var MON = { jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11 };
+
+  function build(y, mo, d, h, mi, s, off, zone) {
+    if (mo < 0 || mo > 11 || d < 1 || d > 31 || h > 23 || mi > 59 || s > 59) return null;
+    var ms = Date.UTC(y, mo, d, h, mi, s);
+    var chk = new Date(ms);
+    if (chk.getUTCDate() !== d || chk.getUTCMonth() !== mo) return null;   // 31 Feb etc.
+    if (off === null || off === undefined) return ms;                       // no offset: wall clock already
+    return wallClock(ms - off * 60000, zone);
+  }
+
+  function offMinutes(t) {
+    if (!t) return null;
+    if (t === "Z" || t === "GMT" || t === "UTC") return 0;
+    var m = /^([+-])(\d{2}):?(\d{2})$/.exec(t);
+    if (!m) return undefined;
+    return (m[1] === "-" ? -1 : 1) * (+m[2] * 60 + +m[3]);
+  }
+
+  // Reads the date-time shapes seen in phone, carrier and SMS platform exports.
+  function parseWhen(text, zone) {
+    var t = String(text || "").trim(), m, off;
+    if (!t) return null;
+    m = /^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2})(?::(\d{2})(?:\.\d+)?)?)?\s*(Z|[+-]\d{2}:?\d{2})?$/.exec(t);
+    if (m) {
+      off = offMinutes(m[7]); if (off === undefined) return null;
+      return build(+m[1], +m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0), +(m[6] || 0), off, zone);
+    }
+    m = /^(\d{1,2})\/(\d{1,2})\/(\d{4}|\d{2}),?\s+(\d{1,2}):(\d{2})(?::(\d{2}))?\s*([AaPp][Mm])?$/.exec(t);
+    if (m) {
+      var y = +m[3]; if (m[3].length === 2) y += 2000;
+      var h = +m[4];
+      if (m[7]) { if (h < 1 || h > 12) return null; h = h % 12 + (/p/i.test(m[7]) ? 12 : 0); }
+      return build(y, +m[1] - 1, +m[2], h, +m[5], +(m[6] || 0), null, zone);
+    }
+    m = /^(?:[A-Za-z]{3},\s*)?(\d{1,2})\s+([A-Za-z]{3})\s+(\d{4})\s+(\d{2}):(\d{2}):(\d{2})\s*([+-]\d{4}|GMT|UTC)?$/.exec(t);
+    if (m && MON[m[2].toLowerCase()] !== undefined) {
+      off = offMinutes(m[7]); if (off === undefined) return null;
+      return build(+m[3], MON[m[2].toLowerCase()], +m[1], +m[4], +m[5], +m[6], off, zone);
+    }
+    m = /^(\d{1,2})-([A-Za-z]{3})-(\d{4})\s+(\d{2}):(\d{2}):(\d{2})$/.exec(t);
+    if (m && MON[m[2].toLowerCase()] !== undefined) {
+      return build(+m[3], MON[m[2].toLowerCase()], +m[1], +m[4], +m[5], +m[6], null, zone);
+    }
+    return null;
+  }
+
+  function dayOf(ms) { return new Date(ms).toISOString().slice(0, 10); }
+  function show(ms) { return new Date(ms).toISOString().slice(0, 19).replace("T", " "); }
+
+  // Calendar date n business days (Mon to Fri) after the day of `ms`. Holidays are not skipped.
+  function businessDaysAfter(ms, n) {
+    var d = new Date(Date.UTC(new Date(ms).getUTCFullYear(), new Date(ms).getUTCMonth(), new Date(ms).getUTCDate()));
+    var added = 0;
+    while (added < n) {
+      d = new Date(d.getTime() + 86400000);
+      var wd = d.getUTCDay();
+      if (wd !== 0 && wd !== 6) added++;
+    }
+    return d.toISOString().slice(0, 10);
+  }
+
+  // SHA-256 in plain JS. Used when the browser has no crypto.subtle (for example some
+  // file:// pages) and by the tests to cross-check the browser's own hashing.
+  var K = [
+    0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+    0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+    0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+    0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+    0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+    0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+    0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+    0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2];
+  function rotr(x, n) { return (x >>> n) | (x << (32 - n)); }
+  function sha256HexJS(bytes) {
+    var H = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19];
+    var l = bytes.length, padLen = ((l + 9 + 63) >> 6) << 6;
+    var m = new Uint8Array(padLen); m.set(bytes); m[l] = 0x80;
+    var dv = new DataView(m.buffer);
+    dv.setUint32(padLen - 8, Math.floor(l / 0x20000000)); dv.setUint32(padLen - 4, (l << 3) >>> 0);
+    var w = new Uint32Array(64), i;
+    for (var off = 0; off < padLen; off += 64) {
+      for (i = 0; i < 16; i++) w[i] = dv.getUint32(off + i * 4);
+      for (i = 16; i < 64; i++) {
+        var s0 = rotr(w[i - 15], 7) ^ rotr(w[i - 15], 18) ^ (w[i - 15] >>> 3);
+        var s1 = rotr(w[i - 2], 17) ^ rotr(w[i - 2], 19) ^ (w[i - 2] >>> 10);
+        w[i] = (w[i - 16] + s0 + w[i - 7] + s1) >>> 0;
+      }
+      var a = H[0], b = H[1], c = H[2], d = H[3], e = H[4], f = H[5], g = H[6], h = H[7];
+      for (i = 0; i < 64; i++) {
+        var t1 = (h + (rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25)) + ((e & f) ^ (~e & g)) + K[i] + w[i]) >>> 0;
+        var t2 = ((rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22)) + ((a & b) ^ (a & c) ^ (b & c))) >>> 0;
+        h = g; g = f; f = e; e = (d + t1) >>> 0; d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+      }
+      H[0] = (H[0] + a) >>> 0; H[1] = (H[1] + b) >>> 0; H[2] = (H[2] + c) >>> 0; H[3] = (H[3] + d) >>> 0;
+      H[4] = (H[4] + e) >>> 0; H[5] = (H[5] + f) >>> 0; H[6] = (H[6] + g) >>> 0; H[7] = (H[7] + h) >>> 0;
+    }
+    return H.map(function (x) { return ("00000000" + x.toString(16)).slice(-8); }).join("");
+  }
+
+  function sha256Hex(buffer) {   // Promise of hex. buffer: ArrayBuffer or Uint8Array
+    var bytes = buffer instanceof Uint8Array ? buffer : new Uint8Array(buffer);
+    var subtle = (typeof crypto !== "undefined" && crypto && crypto.subtle) ? crypto.subtle : null;
+    if (!subtle) return Promise.resolve(sha256HexJS(bytes));
+    return subtle.digest("SHA-256", bytes).then(function (d) {
+      return Array.prototype.map.call(new Uint8Array(d), function (x) { return ("0" + x.toString(16)).slice(-2); }).join("");
+    });
+  }
+
+  function csvCell(v) {
+    var s = v === null || v === undefined ? "" : String(v);
+    if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;          // stop spreadsheets reading a cell as a formula
+    return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+  function toCSV(rows) { return rows.map(function (r) { return r.map(csvCell).join(","); }).join("\r\n") + "\r\n"; }
+
+  // Local time with its offset, for "hashed at".
+  function nowLocalISO(date) {
+    var d = date || new Date(), o = -d.getTimezoneOffset(), sg = o >= 0 ? "+" : "-", a = Math.abs(o);
+    function p(n) { return ("0" + n).slice(-2); }
+    return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()) + "T" + p(d.getHours()) + ":" +
+      p(d.getMinutes()) + ":" + p(d.getSeconds()) + sg + p(Math.floor(a / 60)) + ":" + p(a % 60);
+  }
+
+  return {
+    parseCSV: parseCSV, readTable: readTable, normHeader: normHeader, pick: pick, normPhone: normPhone,
+    digits: digits, wallClock: wallClock, zoneOk: zoneOk, localZone: localZone, parseWhen: parseWhen,
+    dayOf: dayOf, show: show, businessDaysAfter: businessDaysAfter, sha256HexJS: sha256HexJS,
+    sha256Hex: sha256Hex, toCSV: toCSV, csvCell: csvCell, nowLocalISO: nowLocalISO
+  };
+})();
+if (typeof module !== "undefined" && module.exports) module.exports = Common;
+
+</script>
+<script>
+// Call hasher: logic only (no page code). Uses Common from common.js.
+var Hasher = (function (C) {
+  "use strict";
+
+  function record(name, size, type, lastModifiedMs, sha256, hashedAt) {
+    return {
+      name: name, size_bytes: size, type: type || "",
+      file_date_on_device: lastModifiedMs ? new Date(lastModifiedMs).toISOString() : "",
+      sha256: sha256, hashed_at_local: hashedAt
+    };
+  }
+
+  var COLS = ["name", "size_bytes", "type", "file_date_on_device", "sha256", "hashed_at_local"];
+
+  function listCSV(recs) {
+    return C.toCSV([COLS].concat(recs.map(function (r) { return COLS.map(function (k) { return r[k]; }); })));
+  }
+
+  function listJSON(recs, meta) {
+    return JSON.stringify({
+      tool: "ActaSeal call hasher (free, runs in the browser)",
+      method: "SHA-256 of each file's bytes, computed on this device; no file was uploaded",
+      made_at_local: meta && meta.madeAt || C.nowLocalISO(),
+      files: recs
+    }, null, 2) + "\n";
+  }
+
+  // Same lines as the sha256sum tool, so anyone can re-check with `sha256sum -c`.
+  function sha256sumText(recs) {
+    return recs.map(function (r) { return r.sha256 + "  " + r.name; }).join("\n") + "\n";
+  }
+
+  function declaration(recs, opts) {
+    opts = opts || {};
+    var lines = [];
+    lines.push("DECLARATION OF [NAME] ABOUT FILE HASH VALUES");
+    lines.push("(Template only. Not legal advice. Edit to fit the court and the case before use.)");
+    lines.push("");
+    lines.push("I, [FULL NAME], state:");
+    lines.push("");
+    lines.push("1. I am [ROLE, for example the client / paralegal / records custodian]. [STATE HOW YOU KNOW THESE FILES: who made them, on what device, and how they came to you.]");
+    lines.push("");
+    lines.push("2. On " + (opts.madeAt || "[DATE AND TIME]") + " I opened a web page that computes a SHA-256 value for each file I chose. The page ran on my own device. The files were not sent anywhere.");
+    lines.push("");
+    lines.push("3. SHA-256 is a published method (FIPS 180-4) that turns the bytes of a file into a 64-character value. If even one byte of the file changes, the value changes. Anyone can recompute the value with common tools, for example `sha256sum` on Linux, `shasum -a 256` on macOS, or `certutil -hashfile <file> SHA256` on Windows.");
+    lines.push("");
+    lines.push("4. The values I recorded are:");
+    lines.push("");
+    recs.forEach(function (r, i) {
+      lines.push("   " + (i + 1) + ". " + r.name + " (" + r.size_bytes + " bytes)");
+      lines.push("      SHA-256: " + r.sha256);
+      lines.push("      Value computed at: " + r.hashed_at_local);
+    });
+    lines.push("");
+    lines.push("5. A matching value computed later shows that a copy is the same, byte for byte, as the file I hashed at the time above. It does not by itself show who made the file, when any call or message took place, or that what the file shows is true. [ADD WHAT YOU KNOW ABOUT EACH OF THOSE FROM YOUR OWN KNOWLEDGE, OR STRIKE THIS NOTE.]");
+    lines.push("");
+    lines.push("6. [OPTIONAL: describe where the original files are kept now and who has had access to them since.]");
+    lines.push("");
+    lines.push("[ATTESTATION WORDING REQUIRED BY THE COURT, IF ANY. The person signing must check it is true before signing.]");
+    lines.push("");
+    lines.push("Name: ______________________   Signature: ______________________   Date: __________");
+    return lines.join("\n") + "\n";
+  }
+
+  // ---- optional call-log count (same rules as the internal case-file tool) ----
+  var CALL = /^(call|calls|voice|voicemail|voice ?mail|missed|missed call|incoming call|phone)$/;
+  var TEXT = /^(text|texts|sms|mms|message|text message)$/;
+  var WHEN = ["when", "date_time", "datetime", "start_time", "call_time", "timestamp", "time_stamp", "date_and_time", "call_date", "date"];
+  var FROM = ["from_number", "from", "caller", "caller_number", "calling_number", "other_party", "number", "phone_number", "phone"];
+  var KIND = ["kind", "type", "call_type", "event_type", "usage_type", "service"];
+  var DIR = ["direction", "call_direction", "in_out"];
+
+  function callLog(text, opts) {
+    opts = opts || {};
+    var zone = opts.zone || C.localZone();
+    var t = C.readTable(text), h = t.heads;
+    var wh = C.pick(h, WHEN), fr = C.pick(h, FROM), kd = C.pick(h, KIND), dr = C.pick(h, DIR);
+    var tm = wh ? null : C.pick(h, ["time"]);
+    var dateOnly = wh === "date" ? C.pick(h, ["time"]) : null;   // separate date + time columns
+    if (!wh && !tm) throw new Error("cannot find a date/time column in: " + t.header.join(", "));
+    var stop = opts.stopAt ? C.parseWhen(opts.stopAt, zone) : null;
+    if (opts.stopAt && stop === null) throw new Error("cannot read the stop date-time: " + opts.stopAt);
+    var callers = (opts.callers || "").split(/[,;\s]+/).map(C.digits).filter(Boolean);
+    var rows = [], check = [], outgoing = 0, otherCaller = 0;
+    t.rows.forEach(function (r) {
+      var raw = r.raw;
+      var whenTxt = wh ? raw[h[wh]] : raw[h[tm]];
+      if (dateOnly) whenTxt = (raw[h[wh]] || "").trim() + " " + (raw[h[dateOnly]] || "").trim();
+      var when = C.parseWhen(whenTxt, zone);
+      if (!when && dateOnly) when = C.parseWhen(raw[h[wh]], zone);
+      var kindTxt = kd ? String(raw[h[kd]] || "").trim().toLowerCase() : "call";
+      var kind = CALL.test(kindTxt) ? "call" : TEXT.test(kindTxt) ? "text" : null;
+      var dir = dr ? String(raw[h[dr]] || "").trim().toLowerCase() : "";
+      if (/^out/.test(dir)) { outgoing++; return; }
+      if (!when || !kind) { check.push({ line: r.line, reason: !when ? "date/time not readable" : "kind not known: " + kindTxt }); return; }
+      var from = fr ? C.digits(raw[h[fr]]) : "";
+      if (callers.length && callers.indexOf(from) < 0) { otherCaller++; return; }
+      rows.push({ line: r.line, kind: kind, when: when, from: from, after_stop: stop !== null && when > stop });
+    });
+    // second count, other way: sorted times + binary search, must match the row-by-row count
+    var times = rows.filter(function (r) { return r.kind === "call"; }).map(function (r) { return r.when; }).sort(function (a, b) { return a - b; });
+    var lo = 0, hi = times.length;
+    while (lo < hi) { var mid = (lo + hi) >> 1; if (times[mid] <= stop) lo = mid + 1; else hi = mid; }
+    var calls = rows.filter(function (r) { return r.kind === "call"; });
+    var texts = rows.filter(function (r) { return r.kind === "text"; });
+    var res = {
+      zone: zone, rows_read: t.rows.length, calls: calls.length, texts: texts.length,
+      calls_after_stop: stop === null ? null : calls.filter(function (r) { return r.after_stop; }).length,
+      texts_after_stop: stop === null ? null : texts.filter(function (r) { return r.after_stop; }).length,
+      outgoing_skipped: outgoing, other_numbers_skipped: otherCaller,
+      rows_to_check: check, rows: rows
+    };
+    if (stop !== null && res.calls_after_stop !== times.length - lo) throw new Error("the two counts differ; nothing shown");
+    return res;
+  }
+
+  return { record: record, listCSV: listCSV, listJSON: listJSON, sha256sumText: sha256sumText, declaration: declaration, callLog: callLog };
+})(typeof Common !== "undefined" ? Common : require("../_shared/common.js"));
+if (typeof module !== "undefined" && module.exports) module.exports = Hasher;
+
+</script>
+<script>
+(function () {
+  "use strict";
+  var recs = [], csvTexts = {};
+  var $ = function (id) { return document.getElementById(id); };
+  $("zone").value = Common.localZone();
+
+  function save(name, text, type) {
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([text], { type: type || "text/plain" }));
+    a.download = name; document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  }
+  function cell(tr, text, cls) { var td = document.createElement("td"); td.textContent = text; if (cls) td.className = cls; tr.appendChild(td); }
+  function render() {
+    var tb = document.querySelector("#list tbody"); tb.textContent = "";
+    recs.forEach(function (r, i) {
+      var tr = document.createElement("tr");
+      cell(tr, i + 1); cell(tr, r.name); cell(tr, r.size_bytes); cell(tr, r.sha256, "h"); cell(tr, r.hashed_at_local);
+      tb.appendChild(tr);
+    });
+    var any = recs.length > 0;
+    $("list").hidden = $("exports").hidden = $("declbox").hidden = !any;
+    $("decl").value = any ? Hasher.declaration(recs, { madeAt: recs[0].hashed_at_local }) : "";
+    var sel = $("logfile"); sel.textContent = "";
+    Object.keys(csvTexts).forEach(function (n) { var o = document.createElement("option"); o.textContent = n; sel.appendChild(o); });
+    $("logbox").hidden = !Object.keys(csvTexts).length;
+  }
+  function add(files) {
+    var list = Array.prototype.slice.call(files), done = 0;
+    $("status").textContent = "Hashing " + list.length + " file(s)...";
+    list.reduce(function (p, f) {
+      return p.then(function () { return f.arrayBuffer(); }).then(function (buf) {
+        if (/\.csv$/i.test(f.name)) csvTexts[f.name] = new TextDecoder("utf-8").decode(buf);
+        return Common.sha256Hex(buf).then(function (hex) {
+          recs.push(Hasher.record(f.name, f.size, f.type, f.lastModified, hex, Common.nowLocalISO()));
+          done++; render();
+        });
+      });
+    }, Promise.resolve()).then(function () {
+      $("status").textContent = done + " file(s) hashed on this device.";
+    }).catch(function (e) { $("status").innerHTML = ""; var s = document.createElement("span"); s.className = "err"; s.textContent = "Could not read a file: " + e.message; $("status").appendChild(s); });
+  }
+  var drop = $("drop");
+  drop.addEventListener("click", function () { $("pick").click(); });
+  drop.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") $("pick").click(); });
+  $("pick").addEventListener("change", function (e) { add(e.target.files); e.target.value = ""; });
+  ["dragenter", "dragover"].forEach(function (t) { drop.addEventListener(t, function (e) { e.preventDefault(); drop.classList.add("over"); }); });
+  ["dragleave", "drop"].forEach(function (t) { drop.addEventListener(t, function (e) { e.preventDefault(); drop.classList.remove("over"); }); });
+  drop.addEventListener("drop", function (e) { add(e.dataTransfer.files); });
+  $("csv").onclick = function () { save("file-hashes.csv", Hasher.listCSV(recs), "text/csv"); };
+  $("json").onclick = function () { save("file-hashes.json", Hasher.listJSON(recs), "application/json"); };
+  $("sum").onclick = function () { save("files.sha256", Hasher.sha256sumText(recs)); };
+  $("decldl").onclick = function () { save("declaration-template.txt", $("decl").value); };
+  $("clear").onclick = function () { recs = []; csvTexts = {}; $("status").textContent = ""; $("logout").textContent = ""; render(); };
+  $("count").onclick = function () {
+    var out = $("logout"); out.textContent = "";
+    try {
+      var z = $("zone").value.trim();
+      if (!Common.zoneOk(z)) throw new Error("time zone not known: " + z + " (example: America/Chicago)");
+      var r = Hasher.callLog(csvTexts[$("logfile").value], { zone: z, stopAt: $("stop").value.trim(), callers: $("callers").value });
+      var lines = [
+        "Rows read: " + r.rows_read, "Calls: " + r.calls, "Texts (kept apart): " + r.texts,
+        r.calls_after_stop === null ? "No stop date given." : "Calls after the stop time: " + r.calls_after_stop + " (counted two ways, they match)",
+        r.texts_after_stop === null ? "" : "Texts after the stop time: " + r.texts_after_stop,
+        "Outgoing rows skipped: " + r.outgoing_skipped, "Rows from other numbers skipped: " + r.other_numbers_skipped,
+        "Rows a person should check: " + r.rows_to_check.length +
+          (r.rows_to_check.length ? " (lines " + r.rows_to_check.slice(0, 20).map(function (c) { return c.line + ": " + c.reason; }).join("; ") + ")" : ""),
+        "Counted from the file only, in time zone " + r.zone + ". Not legal advice."
+      ];
+      lines.filter(Boolean).forEach(function (l) { var p = document.createElement("div"); p.textContent = l; out.appendChild(p); });
+    } catch (e) { var p = document.createElement("div"); p.className = "err"; p.textContent = e.message; out.appendChild(p); }
+  };
+})();
+</script>
+
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="foot-cols">
+      <div class="foot-brand">
+        <p class="foot-line">ActaSeal, Mumbai.</p>
+        <dl class="foot-contacts">
+          <dt>Write</dt><dd><a href="mailto:xavier@actaseal.com">xavier@actaseal.com</a></dd>
+          <dt>Security</dt><dd><a href="mailto:security@actaseal.com">security@actaseal.com</a></dd>
+        </dl>
+      </div>
+      <div>
+        <h2>Company</h2>
+        <ul>
+          <li><a href="/about/">About</a></li>
+          <li><a href="/security/">Security</a></li>
+          <li><a href="/standards/">Standards and open source</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>Elsewhere</h2>
+        <ul>
+          <li><a href="https://www.linkedin.com/company/actaseal/">LinkedIn</a></li>
+          <li><a href="https://github.com/actaseal">GitHub</a></li>
+          <li><a href="https://xaviergoshi.substack.com/">Substack</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span class="copy">&copy; 2026 ActaSeal. All rights reserved.</span>
+      <ul class="foot-legal">
+        <li><a href="/legal/terms.html">Terms</a></li>
+        <li><a href="/legal/privacy.html">Privacy</a></li>
+        <li><a href="/legal/dpa.html">DPA</a></li>
+        <li><a href="/legal/subprocessors.html">Sub-processors</a></li>
+        <li><a href="/accessibility/">Accessibility</a></li>
+      </ul>
+    </div>
+  </div>
+</footer>
+</body>
+</html>
