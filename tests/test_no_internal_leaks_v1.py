@@ -85,8 +85,8 @@ LEGAL_WORDING_EXCEPTIONS = {
     # The price page is the one place all prices are published (decided 2026-11-15).
     "price/index.html": {"price"},
     "price/refunds.html": {"price"},
-    # One offer, one price: shown on the home page and after the free test too (2026-12-27).
-    "index.html": {"price"},
+    # One offer, one price: shown on the lender page (/nbfc/) and after the free test too (2026-12-27).
+    "nbfc/index.html": {"price"},
     "call-test/index.html": {"price"},
 }
 

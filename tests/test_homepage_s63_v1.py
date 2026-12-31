@@ -4,7 +4,7 @@ import html, re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SRC = (ROOT / "index.html").read_text(encoding="utf-8")
+SRC = (ROOT / "nbfc" / "index.html").read_text(encoding="utf-8")
 
 
 def text(s):
@@ -69,6 +69,6 @@ def test_mobile_bar_points_at_the_free_test():
 
 
 def test_part_b_signer_point_is_shown_as_open_not_as_binding_law():
-    raw = (ROOT / "index.html").read_text(encoding="utf-8")
+    raw = (ROOT / "nbfc" / "index.html").read_text(encoding="utf-8")
     assert "It also held" not in raw
     assert "Still open." in raw and "no final ruling on this point" in raw

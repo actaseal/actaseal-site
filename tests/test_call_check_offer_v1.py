@@ -12,7 +12,7 @@ def text(rel):
     return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", s)))
 
 
-HOME, TEST, PRICE = "index.html", "call-test/index.html", "price/index.html"
+HOME, TEST, PRICE = "nbfc/index.html", "call-test/index.html", "price/index.html"
 
 
 def test_the_offer_has_one_price_everywhere():

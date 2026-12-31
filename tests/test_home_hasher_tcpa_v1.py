@@ -1,0 +1,54 @@
+"""The short home page, the call record hasher and the hidden lawyer page (31 Dec 2026)."""
+import re
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+BANNED = re.compile(
+    r"court[- ]admissible|court[- ]ready|FRE 902|compliant|guarantee|Nock[- ]proof|"
+    r"4 hours to 4 minutes|original device timestamp|[$₹€£]\s?\d",
+    re.I,
+)
+
+
+def _read(rel):
+    return (ROOT / rel).read_text(encoding="utf-8")
+
+
+def test_home_is_one_line_and_points_at_the_hasher_and_verifier():
+    home = _read("index.html")
+    assert len(re.findall(r"<h1\b", home)) == 1
+    assert "Records the other side can check for themselves, offline, without trusting us." in home
+    assert 'href="/hasher/"' in home
+    assert "https://pypi.org/project/actaseal-verify/" in home
+    assert 'href="/nbfc/"' in home
+
+
+def test_lender_page_kept_at_nbfc():
+    assert "Section 63(4)" in _read("nbfc/index.html")
+    assert "https://actaseal.com/nbfc/" in _read("sitemap.xml")
+
+
+def test_tcpa_page_is_hidden():
+    raw = _read("tcpa/index.html")
+    assert 'name="robots" content="noindex"' in raw
+    assert "/tcpa/" not in _read("sitemap.xml")
+    for p in ROOT.rglob("*.html"):
+        if ".git" in p.parts or "tests" in p.parts or p.parts[-2:] == ("tcpa", "index.html"):
+            continue
+        assert 'href="/tcpa/' not in p.read_text(encoding="utf-8"), p
+
+
+def test_new_pages_make_no_banned_claims():
+    for rel in ("index.html", "tcpa/index.html", "hasher/index.html"):
+        text = re.sub(r"<(script|style)\b.*?</\1>", " ", _read(rel), flags=re.S)
+        m = BANNED.search(text)
+        assert not m, (rel, m.group(0) if m else "")
+
+
+def test_hasher_page_blocks_network_and_has_no_network_code():
+    raw = _read("hasher/index.html")
+    assert "connect-src 'none'" in raw
+    scripts = " ".join(re.findall(r"<script>(.*?)</script>", raw, flags=re.S))
+    for word in ("fetch(", "XMLHttpRequest", "WebSocket", "sendBeacon", "EventSource"):
+        assert word not in scripts, word
+    assert not re.search(r"https?://(?!www\.w3\.org)", scripts)
