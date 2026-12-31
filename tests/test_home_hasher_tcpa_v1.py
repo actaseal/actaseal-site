@@ -33,9 +33,12 @@ def test_tcpa_page_is_hidden():
     assert 'name="robots" content="noindex"' in raw
     assert "/tcpa/" not in _read("sitemap.xml")
     for p in ROOT.rglob("*.html"):
-        if ".git" in p.parts or "tests" in p.parts or p.parts[-2:] == ("tcpa", "index.html"):
+        # the home page links it on purpose (31 Dec 2026); it stays out of nav and sitemap
+        if ".git" in p.parts or "tests" in p.parts or p.parts[-2:] == ("tcpa", "index.html") or p.as_posix().endswith("/index.html") and p.parent == ROOT:
             continue
         assert 'href="/tcpa/' not in p.read_text(encoding="utf-8"), p
+    nav = re.search(r'<nav class="site-nav">(.*?)</nav>', _read("index.html"), flags=re.S).group(1)
+    assert "/tcpa/" not in nav
 
 
 def test_new_pages_make_no_banned_claims():

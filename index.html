@@ -36,19 +36,24 @@
 </header>
 
 <main class="wrap">
-<section style="padding:48px 0 64px;max-width:760px">
+<section style="padding:40px 0 64px;max-width:760px">
   <h1>Records the other side can check for themselves, offline, without trusting us.</h1>
   <p style="font-size:20px;margin-top:-4px">Put a fingerprint on every file the moment it&rsquo;s saved, so any later change shows up &mdash; for call logs, opt-outs, payment disputes and AI agent actions.</p>
-  <p class="lede">Drop your call logs, screenshots, voicemails and texts into the free call record hasher. You get a dated
-  list with a fingerprint for each file, made in your browser. Your files never leave your device.</p>
-  <div class="cta-row">
-    <a class="cta-line" href="/hasher/">Open the call record hasher</a>
+  <div style="border:2px solid var(--accent);background:var(--paper-raised);padding:18px 20px;margin:22px 0 8px">
+    <p style="margin:0 0 12px;font-size:19px"><strong>For TCPA lawyers:</strong> don&rsquo;t let a case turn on call records nobody can authenticate.</p>
+    <div class="cta-row" style="margin:0">
+      <a class="cta-line" href="mailto:xavier@actaseal.com?subject=TCPA%20case%20file">Send one case folder &mdash; case file back within 24 hours, first 2 cases free</a>
+      <a class="cta-secondary" href="/hasher/">Try the call hasher</a>
+    </div>
+    <p class="small" style="margin:10px 0 0"><a href="/tcpa/">How it works</a></p>
   </div>
-  <p>Got an ActaSeal record? Check it yourself, offline, with the open verifier:
-  <a href="https://pypi.org/project/actaseal-verify/">actaseal-verify on PyPI</a>.</p>
+  <p class="lede" style="margin-top:28px">The call hasher is free: drop call logs, screenshots, voicemails and texts, and you get a dated
+  list with a fingerprint for each file, made in your browser. Your files never leave your device.</p>
   <aside style="border-top:1px solid var(--rule);margin-top:32px;padding-top:18px">
   <h2 style="font-size:17px;margin:0 0 8px">Independent check</h2>
   <p>&ldquo;Sencor independently reproduced actaseal-verify 1.0.3&rsquo;s results on its own test packets.&rdquo; &mdash; Darren Wright, Sencor</p>
+  <p class="small">Got an ActaSeal record? Check it yourself, offline, with the open verifier:
+  <a href="https://pypi.org/project/actaseal-verify/">actaseal-verify on PyPI</a>.</p>
   <p class="small">The record format is written up as an individual IETF Internet-Draft, discussed in the SCITT working group: <a href="https://datatracker.ietf.org/doc/draft-xg-payment-dispute-profile/">draft-xg-payment-dispute-profile-04</a>.</p>
   </aside>
 </section>
