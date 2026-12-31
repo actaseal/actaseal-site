@@ -30,7 +30,7 @@
       <ul>
         <li><a href="/hasher/">Call hasher</a></li>
         <li><a href="/verify/">Verify offline</a></li>
-        <li><a href="mailto:xavier@actaseal.com?subject=TCPA%20case%20folder" class="nav-cta">Send a case folder</a></li>
+        <li><a href="mailto:xavier@actaseal.com?subject=TCPA%20case%20folder">Send a case folder</a></li>
       </ul>
     </nav>
   </div>
@@ -39,16 +39,14 @@
 <main>
 <style>
 header.home-sticky { position: sticky; top: 0; z-index: 20; background: var(--paper); padding: 14px 0; }
-nav.site-nav a.nav-cta { border-radius: 999px; padding: 7px 16px; }
 .h-wrap { max-width: var(--max); margin: 0 auto; padding: 0 28px; }
 .h-hero { display: grid; grid-template-columns: 1.05fr 1fr; gap: 44px; align-items: start; padding: 48px 0 40px; }
-.h-eyebrow { display: inline-block; font-family: var(--mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); border: 1px solid var(--accent); border-radius: 999px; padding: 4px 12px; margin: 0 0 18px; }
 .h-hero h1 { font-size: clamp(32px, 4.4vw, 50px); line-height: 1.08; margin: 0 0 16px; }
 .h-sub { font-size: 18px; color: var(--muted); margin: 0 0 24px; max-width: 34em; }
 .h-btn { display: inline-block; background: var(--accent); color: var(--accent-ink) !important; text-decoration: none; font-weight: 600; font-size: 16px; padding: 13px 22px; border-radius: 8px; }
 .h-btn:hover { opacity: .92; }
 .h-micro { font-size: 14px; color: var(--muted); margin: 10px 0 0; }
-.h-card { background: var(--paper-raised); border: 1px solid var(--rule); border-radius: 12px; box-shadow: 0 6px 24px rgba(0,0,0,.06); overflow: hidden; }
+.h-card { background: var(--paper-raised); border: 1px solid var(--rule); border-radius: 12px; overflow: hidden; }
 .h-tabs { display: flex; border-bottom: 1px solid var(--rule); }
 .h-tabs button { flex: 1; font: inherit; font-size: 15px; font-weight: 600; padding: 12px; background: none; border: 0; border-bottom: 3px solid transparent; color: var(--muted); cursor: pointer; min-height: 44px; }
 .h-tabs button[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
@@ -64,17 +62,11 @@ nav.site-nav a.nav-cta { border-radius: 999px; padding: 7px 16px; }
 #h-list code { font-family: var(--mono); font-size: 12px; word-break: break-all; display: block; color: var(--muted); }
 .h-small { font-size: 13px; color: var(--muted); margin: 12px 0 0; }
 .h-panel pre { background: var(--mono-bg); color: var(--mono-fg); font: 13px/1.5 var(--mono); padding: 12px; border-radius: 8px; overflow-x: auto; margin: 10px 0; }
-.h-strip { background: var(--paper-raised); border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
-.h-strip .h-wrap { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; padding-top: 26px; padding-bottom: 26px; }
-.h-strip h3 { font-family: var(--mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 6px; }
-.h-strip p { margin: 0; font-size: 15px; }
-.h-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; padding: 44px 0 56px; }
-.h-cards article { border: 1px solid var(--rule); border-top: 3px solid var(--accent); border-radius: 12px; padding: 22px; background: var(--paper-raised); box-shadow: 0 4px 16px rgba(0,0,0,.05); }
-.h-cards h3 { margin: 0 0 8px; font-size: 18px; }
-.h-cards p { margin: 0; font-size: 15px; color: var(--muted); }
+.h-proof { max-width: 760px; border-top: 1px solid var(--rule); padding: 36px 0 8px; }
+.h-proof blockquote { margin: 0 0 22px; font-family: var(--serif); font-size: 22px; line-height: 1.35; }
+.h-proof cite { display: block; font-family: var(--body); font-style: normal; font-size: 15px; color: var(--muted); margin-top: 8px; }
 @media (max-width: 860px) {
-  .h-hero, .h-strip .h-wrap, .h-cards { grid-template-columns: 1fr; }
-  .h-hero { gap: 28px; padding-top: 28px; }
+  .h-hero,   .h-hero { gap: 28px; padding-top: 28px; }
   .h-wrap { padding: 0 18px; }
 }
 </style>
@@ -82,9 +74,8 @@ nav.site-nav a.nav-cta { border-radius: 999px; padding: 7px 16px; }
 <div class="h-wrap">
 <section class="h-hero">
   <div>
-    <p class="h-eyebrow">For TCPA litigation</p>
     <h1>Don&rsquo;t let a case turn on call records the other side can challenge.</h1>
-    <p class="h-sub">Put a SHA-256 fingerprint and a date on every call log, text screenshot and voicemail the day your client hands them over.</p>
+    <p class="h-sub">For TCPA lawyers: put a SHA-256 fingerprint and a date on every call log, text screenshot and voicemail the day your client hands them over.</p>
     <a class="h-btn" href="mailto:xavier@actaseal.com?subject=TCPA%20case%20folder">Send one case folder (first 2 free)</a>
     <p class="h-micro">Case file back within 24 hours. Nothing to install. <a href="/tcpa/">How it works</a></p>
   </div>
@@ -107,21 +98,16 @@ nav.site-nav a.nav-cta { border-radius: 999px; padding: 7px 16px; }
 </section>
 </div>
 
-<section class="h-strip">
-  <div class="h-wrap">
-    <div><h3>Independent reproduction</h3><p>&ldquo;Sencor independently reproduced actaseal-verify 1.0.3&rsquo;s results on its own test packets.&rdquo; &mdash; Darren Wright, Sencor</p></div>
-    <div><h3>Open format</h3><p>Published as an individual IETF Internet-Draft, discussed in the SCITT working group: <a href="https://datatracker.ietf.org/doc/draft-xg-payment-dispute-profile/">draft-xg-payment-dispute-profile-04</a>.</p></div>
-    <div><h3>Open checker</h3><p>Open-source checker on PyPI: <a href="https://pypi.org/project/actaseal-verify/">actaseal-verify</a>.</p></div>
-  </div>
-</section>
-
 <div class="h-wrap">
-<section class="h-cards">
-  <article><h3>Close the gap from <em>Nock v. PalmCo</em></h3><p>Every file gets a fingerprint and a date at intake, so you can show later that a copy is unchanged.</p></article>
-  <article><h3>One dated case file</h3><p>Instead of messy exports and hand-made timelines: every call and text in date order, with the file it came from.</p></article>
-  <article><h3>The same record, later</h3><p>The same kind of record works for opt-out logs, payment disputes and AI agent actions.</p></article>
+<section class="h-proof" style="margin-bottom:48px">
+  <blockquote>&ldquo;Sencor independently reproduced actaseal-verify 1.0.3&rsquo;s results on its own test packets.&rdquo;<cite>Darren Wright, Sencor</cite></blockquote>
+  <p>Why at intake: in <em>Nock v. PalmCo</em> (D. Md., 16 November 2026) the court did not accept call recordings nobody could account for.
+  A fingerprint taken the day the files come in shows that any later copy is the same file, byte for byte. The same kind of record works for opt-out
+  logs, payment disputes and AI agent actions.</p>
+  <p class="small">The format is an individual IETF Internet-Draft, discussed in the SCITT working group
+  (<a href="https://datatracker.ietf.org/doc/draft-xg-payment-dispute-profile/">draft-xg-payment-dispute-profile-04</a>), and the checker is
+  open source: <a href="https://pypi.org/project/actaseal-verify/">actaseal-verify</a> (<a href="/verify/">how to verify a record</a>).</p>
 </section>
-<p class="small" style="margin:0 0 40px;color:var(--muted)">A fingerprint shows that any later copy is the same file, byte for byte, as the one sealed at intake.</p>
 </div>
 
 <script>
