@@ -86,8 +86,9 @@ header.home-sticky { position: sticky; top: 0; z-index: 20; background: var(--pa
       <button type="button" role="tab" id="t-verify" aria-selected="false" aria-controls="p-verify">Verify offline</button>
     </div>
     <div class="h-panel" id="p-seal" role="tabpanel" aria-labelledby="t-seal">
-      <div id="h-drop" tabindex="0" role="button" aria-label="Choose files to fingerprint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4"/><path d="M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg><strong>Drag and drop screenshots, call CSVs or voicemails here</strong><span>or click to choose. Hashed in your browser. Nothing is uploaded.</span><input id="h-pick" type="file" multiple hidden></div>
-      <ul id="h-list" aria-live="polite"></ul>
+      <div id="h-drop" tabindex="0" role="button" aria-label="Choose files to fingerprint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4"/><path d="M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg><strong>Drag and drop screenshots, call CSVs or voicemails here</strong><span>or click to choose. Any file works, for example CSV, PNG, JPG, PDF, MP3, WAV or M4A.</span><input id="h-pick" type="file" multiple hidden></div>
+      <p class="h-small" id="h-status" aria-live="polite" style="margin-top:10px">Files are fingerprinted in your browser. Nothing is uploaded.</p>
+      <ul id="h-list"></ul>
       <p class="h-small">Need the dated list as a file, a call count or a draft declaration? <a href="/hasher/">Open the full call hasher</a>.</p>
     </div>
     <div class="h-panel" id="p-verify" role="tabpanel" aria-labelledby="t-verify" hidden>
@@ -127,6 +128,7 @@ header.home-sticky { position: sticky; top: 0; z-index: 20; background: var(--pa
     var d = new Date(), o = -d.getTimezoneOffset(), s = o >= 0 ? "+" : "-", p = function (n) { return ("0" + Math.floor(Math.abs(n))).slice(-2); };
     return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()) + " " + p(d.getHours()) + ":" + p(d.getMinutes()) + ":" + p(d.getSeconds()) + " " + s + p(o / 60) + ":" + p(o % 60);
   }
+  var done = 0;
   function add(files) {
     if (!window.crypto || !crypto.subtle) { var li = document.createElement("li"); li.textContent = "This browser cannot hash here. Use the full call hasher."; byId("h-list").appendChild(li); return; }
     Array.prototype.forEach.call(files, function (f) {
@@ -134,6 +136,7 @@ header.home-sticky { position: sticky; top: 0; z-index: 20; background: var(--pa
         var li = document.createElement("li"), c = document.createElement("code");
         li.textContent = f.name + " \u00b7 " + f.size + " bytes \u00b7 " + stamp();
         c.textContent = hex(h); li.appendChild(c); byId("h-list").appendChild(li);
+        done++; byId("h-status").textContent = done + (done === 1 ? " file" : " files") + " fingerprinted in your browser. 0 bytes uploaded.";
       });
     });
   }
