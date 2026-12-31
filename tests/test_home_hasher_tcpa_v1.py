@@ -23,7 +23,7 @@ def test_home_is_one_line_and_points_at_the_hasher_and_verifier():
         assert word not in scripts, word
     assert 'href="/hasher/"' in home
     assert "https://pypi.org/project/actaseal-verify/" in home
-    assert 'href="/nbfc/"' in home
+    assert 'href="/verify/"' in home and "pip install" not in home
 
 
 def test_lender_page_kept_at_nbfc():
@@ -66,3 +66,9 @@ def test_sencor_line_is_word_for_word_on_home_and_tcpa():
         raw = _read(rel)
         assert approved in raw and "Darren Wright, Sencor" in raw, rel
         assert "Microsoft" not in raw, rel
+
+
+def test_verify_page_has_the_offline_steps():
+    raw = _read("verify/index.html")
+    assert "pip install actaseal-verify" in raw and "python -m verify packet" in raw
+    assert "https://actaseal.com/verify/" in _read("sitemap.xml")

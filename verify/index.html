@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" href="/brand/actaseal-favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<title>Verify an ActaSeal record offline &middot; ActaSeal</title>
+<link rel="stylesheet" href="../css/base.css?v=20261227">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ActaSeal">
+<meta property="og:title" content="Verify an ActaSeal record offline">
+<meta property="og:description" content="Check an ActaSeal record on your own computer, offline, without trusting us, with the open-source checker actaseal-verify.">
+<meta property="og:url" content="https://actaseal.com/verify/">
+<meta property="og:image" content="https://actaseal.com/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Verify an ActaSeal record offline">
+<meta name="twitter:description" content="Check an ActaSeal record on your own computer, offline, without trusting us, with the open-source checker actaseal-verify.">
+<meta name="twitter:image" content="https://actaseal.com/og-image.png">
+<meta name="description" content="Check an ActaSeal record on your own computer, offline, without trusting us, with the open-source checker actaseal-verify.">
+</head>
+<body>
+<header class="site-head">
+  <div class="wrap">
+    <div class="wordmark"><a href="/" class="logo-link"><picture><source media="(prefers-color-scheme: dark)" srcset="/brand/actaseal-lockup-paper.svg"><img src="/brand/actaseal-lockup-oxblood.svg" alt="ActaSeal" width="148" height="37"></picture></a></div>
+    <nav class="site-nav">
+      <ul>
+        <li><a href="/hasher/">Call hasher</a></li>
+        <li><a href="/verify/">Verify offline</a></li>
+        <li><a href="mailto:xavier@actaseal.com?subject=TCPA%20case%20folder" class="nav-cta">Send a case folder</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+<section style="padding:32px 0 56px;max-width:760px">
+  <p class="kicker">Verify offline</p>
+  <h1>Check an ActaSeal record yourself, without trusting us</h1>
+  <p class="lede">Anyone who gets an ActaSeal record, including the other side, can check it on their own computer with the open-source
+  checker. No account, and nothing is sent to us.</p>
+  <h2>Three steps</h2>
+  <ol class="plain-steps">
+    <li>Install the checker: <code>pip install actaseal-verify</code></li>
+    <li>Unzip the record you were given: <code>unzip your-packet.zip -d packet</code></li>
+    <li>Run the check: <code>python -m verify packet</code></li>
+  </ol>
+  <p>It prints which check passed or failed and why. The code is open on
+  <a href="https://pypi.org/project/actaseal-verify/">PyPI</a> and <a href="https://github.com/actaseal/actaseal-verify">GitHub</a>.</p>
+  <h2>Checked by others</h2>
+  <p>&ldquo;Sencor independently reproduced actaseal-verify 1.0.3&rsquo;s results on its own test packets.&rdquo; &mdash; Darren Wright, Sencor</p>
+  <p>Only want to fingerprint your own files? <a href="/hasher/">Use the call hasher</a> in your browser.</p>
+</section>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="foot-cols">
+      <div class="foot-brand">
+        <p class="foot-line">ActaSeal, Mumbai.</p>
+        <dl class="foot-contacts">
+          <dt>Write</dt><dd><a href="mailto:xavier@actaseal.com">xavier@actaseal.com</a></dd>
+          <dt>Security</dt><dd><a href="mailto:security@actaseal.com">security@actaseal.com</a></dd>
+        </dl>
+      </div>
+      <div>
+        <h2>Company</h2>
+        <ul>
+          <li><a href="/about/">About</a></li>
+          <li><a href="/security/">Security</a></li>
+          <li><a href="/standards/">Standards and open source</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>Elsewhere</h2>
+        <ul>
+          <li><a href="https://www.linkedin.com/company/actaseal/">LinkedIn</a></li>
+          <li><a href="https://github.com/actaseal">GitHub</a></li>
+          <li><a href="https://xaviergoshi.substack.com/">Substack</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span class="copy">&copy; 2026 ActaSeal. All rights reserved.</span>
+      <ul class="foot-legal">
+        <li><a href="/legal/terms.html">Terms</a></li>
+        <li><a href="/legal/privacy.html">Privacy</a></li>
+        <li><a href="/legal/dpa.html">DPA</a></li>
+        <li><a href="/legal/subprocessors.html">Sub-processors</a></li>
+        <li><a href="/accessibility/">Accessibility</a></li>
+      </ul>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

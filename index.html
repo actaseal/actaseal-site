@@ -29,7 +29,7 @@
     <nav class="site-nav">
       <ul>
         <li><a href="/hasher/">Call hasher</a></li>
-        <li><a href="/#verify">Verify offline</a></li>
+        <li><a href="/verify/">Verify offline</a></li>
         <li><a href="mailto:xavier@actaseal.com?subject=TCPA%20case%20folder" class="nav-cta">Send a case folder</a></li>
       </ul>
     </nav>
@@ -54,7 +54,8 @@ nav.site-nav a.nav-cta { border-radius: 999px; padding: 7px 16px; }
 .h-tabs button[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
 .h-panel { padding: 18px; }
 .h-panel[hidden] { display: none; }
-#h-drop { border: 2px dashed var(--accent); border-radius: 10px; padding: 28px 16px; text-align: center; cursor: pointer; }
+#h-drop { border: 2px dashed var(--accent); border-radius: 10px; min-height: 160px; padding: 22px 16px; text-align: center; cursor: pointer; background: rgba(122,31,43,.045); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; }
+#h-drop svg { width: 34px; height: 34px; color: var(--accent); }
 #h-drop.over, #h-drop:focus { outline: 3px solid var(--accent); outline-offset: 2px; }
 #h-drop strong { display: block; font-size: 16px; margin-bottom: 4px; }
 #h-drop span { font-size: 14px; color: var(--muted); }
@@ -68,7 +69,7 @@ nav.site-nav a.nav-cta { border-radius: 999px; padding: 7px 16px; }
 .h-strip h3 { font-family: var(--mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 6px; }
 .h-strip p { margin: 0; font-size: 15px; }
 .h-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; padding: 44px 0 56px; }
-.h-cards article { border: 1px solid var(--rule); border-radius: 12px; padding: 20px; background: var(--paper-raised); }
+.h-cards article { border: 1px solid var(--rule); border-top: 3px solid var(--accent); border-radius: 12px; padding: 22px; background: var(--paper-raised); box-shadow: 0 4px 16px rgba(0,0,0,.05); }
 .h-cards h3 { margin: 0 0 8px; font-size: 18px; }
 .h-cards p { margin: 0; font-size: 15px; color: var(--muted); }
 @media (max-width: 860px) {
@@ -94,16 +95,13 @@ nav.site-nav a.nav-cta { border-radius: 999px; padding: 7px 16px; }
       <button type="button" role="tab" id="t-verify" aria-selected="false" aria-controls="p-verify">Verify offline</button>
     </div>
     <div class="h-panel" id="p-seal" role="tabpanel" aria-labelledby="t-seal">
-      <div id="h-drop" tabindex="0"><strong>Drop call logs, screenshots or voicemails</strong><span>Hashed in your browser. Nothing is uploaded.</span><input id="h-pick" type="file" multiple hidden></div>
+      <div id="h-drop" tabindex="0" role="button" aria-label="Choose files to fingerprint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4"/><path d="M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg><strong>Drag and drop screenshots, call CSVs or voicemails here</strong><span>or click to choose. Hashed in your browser. Nothing is uploaded.</span><input id="h-pick" type="file" multiple hidden></div>
       <ul id="h-list" aria-live="polite"></ul>
       <p class="h-small">Need the dated list as a file, a call count or a draft declaration? <a href="/hasher/">Open the full call hasher</a>.</p>
     </div>
     <div class="h-panel" id="p-verify" role="tabpanel" aria-labelledby="t-verify" hidden>
-      <p style="margin:0">Got an ActaSeal record? Check it on your own computer, without trusting us, with the open checker:</p>
-<pre>pip install actaseal-verify
-unzip your-packet.zip -d packet
-python -m verify packet</pre>
-      <p class="h-small">It prints which check passed or failed. <a href="https://pypi.org/project/actaseal-verify/">actaseal-verify on PyPI</a></p>
+      <p style="margin:0 0 14px">Got an ActaSeal record? Anyone can check it on their own computer, offline, without trusting us.</p>
+      <a class="h-btn" href="/verify/">How to verify a record</a>
     </div>
   </div>
 </section>
@@ -123,7 +121,7 @@ python -m verify packet</pre>
   <article><h3>One dated case file</h3><p>Instead of messy exports and hand-made timelines: every call and text in date order, with the file it came from.</p></article>
   <article><h3>The same record, later</h3><p>The same kind of record works for opt-out logs, payment disputes and AI agent actions.</p></article>
 </section>
-<p class="small" style="margin:0 0 40px;color:var(--muted)">A fingerprint shows a later copy is the same, byte for byte. It does not show who made a file, when a call happened, or that it is true.</p>
+<p class="small" style="margin:0 0 40px;color:var(--muted)">A fingerprint shows that any later copy is the same file, byte for byte, as the one sealed at intake.</p>
 </div>
 
 <script>
@@ -169,7 +167,6 @@ python -m verify packet</pre>
     <div class="foot-cols">
       <div class="foot-brand">
         <p class="foot-line">ActaSeal, Mumbai.</p>
-        <p class="foot-line">Recovery call records for lenders in India: <a href="/nbfc/">see the call check</a>.</p>
         <dl class="foot-contacts">
           <dt>Write</dt><dd><a href="mailto:xavier@actaseal.com">xavier@actaseal.com</a></dd>
           <dt>Security</dt><dd><a href="mailto:security@actaseal.com">security@actaseal.com</a></dd>
