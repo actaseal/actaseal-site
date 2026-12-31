@@ -52,3 +52,11 @@ def test_hasher_page_blocks_network_and_has_no_network_code():
     for word in ("fetch(", "XMLHttpRequest", "WebSocket", "sendBeacon", "EventSource"):
         assert word not in scripts, word
     assert not re.search(r"https?://(?!www\.w3\.org)", scripts)
+
+
+def test_sencor_line_is_word_for_word_on_home_and_tcpa():
+    approved = "Sencor independently reproduced actaseal-verify 1.0.3&rsquo;s results on its own test packets."
+    for rel in ("index.html", "tcpa/index.html"):
+        raw = _read(rel)
+        assert approved in raw and "Darren Wright, Sencor" in raw, rel
+        assert "Microsoft" not in raw, rel

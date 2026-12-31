@@ -45,7 +45,10 @@ def test_every_page_with_a_header_has_the_new_nav_and_no_ai_file_links_in_footer
         s = p.read_text(encoding="utf-8")
         if '<nav class="site-nav">' in s:
             nav = re.search(r'<nav class="site-nav">(.*?)</nav>', s, flags=re.S).group(1)
-            assert "What the law asks" in nav and "Payout" not in nav, rel
+            assert "Payout" not in nav, rel
+            # Price and the law section are lender (NBFC) pages: only their own pages link them in the nav.
+            lender = rel in ("nbfc/index.html", "call-test/index.html", "price/index.html", "price/refunds.html")
+            assert ("What the law asks" in nav) == lender and ("/price/" in nav) == lender, rel
         if '<footer class="site-foot">' in s:
             foot = re.search(r'<footer class="site-foot">(.*?)</footer>', s, flags=re.S).group(1)
             for w in ["llms.txt", "ai-catalog", "sitemap.xml", "Radar", "Price"]:
