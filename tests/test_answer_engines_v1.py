@@ -29,9 +29,11 @@ def visible(src):
 
 def test_llms_txt_says_who_it_is_for_and_what_to_start_with():
     llms = page("llms.txt")
-    for phrase in ("Section 63(4)", "recovery", "NBFC", "Part B", "https://actaseal.com/#law"):
+    for phrase in ("consumer lawyers", "STOP", "Section 63(4)", "NBFC", "Part B", "https://actaseal.com/hasher/",
+                   "https://actaseal.com/nbfc/#law"):
         assert phrase in llms, phrase
     assert "Policy gateway" not in llms
+    assert "https://actaseal.com/#law" not in llms  # the law section moved to /nbfc/
 
 
 def test_the_refund_page_answers_the_questions_people_ask_and_the_faq_data_matches_the_page():

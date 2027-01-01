@@ -60,12 +60,21 @@ def test_hasher_page_blocks_network_and_has_no_network_code():
     assert not re.search(r"https?://(?!www\.w3\.org)", scripts)
 
 
-def test_sencor_line_is_word_for_word_on_home_and_tcpa():
-    approved = "Sencor independently reproduced actaseal-verify 1.0.3&rsquo;s results on its own test packets."
+def test_sencor_line_is_only_where_it_was_agreed():
+    # Darren Wright agreed to the line on /standards/ and in the verifier README (20 Dec 2026). Any other page: ask him first.
+    for p in ROOT.rglob("*.html"):
+        rel = p.relative_to(ROOT).as_posix()
+        if rel.startswith((".git/", "tests/")) or rel == "standards/index.html":
+            continue
+        assert "Sencor" not in p.read_text(encoding="utf-8"), rel
+
+
+def test_nock_is_told_with_its_limit():
+    # The files in Nock had hash values; the court said they did not cover the time before (opinion, page 26).
     for rel in ("index.html", "tcpa/index.html"):
-        raw = _read(rel)
-        assert approved in raw and "Darren Wright, Sencor" in raw, rel
-        assert "Microsoft" not in raw, rel
+        raw = re.sub(r"\s+", " ", _read(rel))
+        assert "did have hash values" in raw and "the time before" in raw, rel
+        assert "USCOURTS-mdd-1_24-cv-00662-8.pdf" in raw, rel
 
 
 def test_verify_page_has_the_offline_steps():

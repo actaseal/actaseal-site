@@ -63,8 +63,6 @@ header.home-sticky { position: sticky; top: 0; z-index: 20; background: var(--pa
 .h-small { font-size: 13px; color: var(--muted); margin: 12px 0 0; }
 .h-panel pre { background: var(--mono-bg); color: var(--mono-fg); font: 13px/1.5 var(--mono); padding: 12px; border-radius: 8px; overflow-x: auto; margin: 10px 0; }
 .h-proof { max-width: 760px; border-top: 1px solid var(--rule); padding: 36px 0 8px; }
-.h-proof blockquote { margin: 0 0 22px; font-family: var(--serif); font-size: 22px; line-height: 1.35; }
-.h-proof cite { display: block; font-family: var(--body); font-style: normal; font-size: 15px; color: var(--muted); margin-top: 8px; }
 @media (max-width: 860px) {
   .h-hero { grid-template-columns: 1fr; gap: 28px; padding-top: 28px; }
   .h-wrap { padding: 0 18px; }
@@ -101,9 +99,9 @@ header.home-sticky { position: sticky; top: 0; z-index: 20; background: var(--pa
 
 <div class="h-wrap">
 <section class="h-proof" style="margin-bottom:48px">
-  <blockquote>&ldquo;Sencor independently reproduced actaseal-verify 1.0.3&rsquo;s results on its own test packets.&rdquo;<cite>Darren Wright, Sencor</cite></blockquote>
-  <p>Why at intake: in <em>Nock v. PalmCo</em> (D. Md., 16 November 2026) the court did not accept call recordings nobody could account for.
-  A fingerprint taken the day the files come in shows that any later copy is the same file, byte for byte. The same kind of record works for opt-out
+  <p>Why so early: in <a href="https://www.govinfo.gov/content/pkg/USCOURTS-mdd-1_24-cv-00662/pdf/USCOURTS-mdd-1_24-cv-00662-8.pdf"><em>Nock v. PalmCo</em></a> (D. Md., 16 November 2026) the recordings did have hash values, but made only for
+  discovery. The court said that did not account for the time before. A fingerprint shows that a later copy is the same file, byte for byte, from the day it
+  was made, and nothing about the days before. So take it the day the files reach you. The same kind of record works for opt-out
   logs, payment disputes and AI agent actions.</p>
   <p class="small">The format is an individual IETF Internet-Draft, discussed in the SCITT working group
   (<a href="https://datatracker.ietf.org/doc/draft-xg-payment-dispute-profile/">draft-xg-payment-dispute-profile-04</a>), and the checker is

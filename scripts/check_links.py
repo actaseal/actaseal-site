@@ -87,6 +87,7 @@ ALLOWED_EXTERNAL_PREFIXES = (
     "https://github.com/actaseal/x402-acceptance-check-cold",
     "https://pcaobus.org/Standards/QandA/SAPA-14-improper-alteration-audit-documentation.pdf",
     "https://www.law.cornell.edu/uscode/text/18/1519",
+    "https://www.govinfo.gov/content/pkg/USCOURTS-mdd-1_24-cv-00662/",
     "mailto:sales@actaseal.com",
     # canonical URLs and "Ask an AI about this page" links (scripts/add_ask_ai.py)
     "https://actaseal.com/notes/",

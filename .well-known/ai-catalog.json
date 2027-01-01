@@ -1,9 +1,19 @@
 {
   "schema": "actaseal-ai-catalog.v1",
   "name": "ActaSeal",
-  "summary": "Helps lenders' recovery and legal teams in India get electronic records ready for the Section 63(4) Bharatiya Sakshya Adhiniyam certificate before a hearing date.",
+  "summary": "Puts a SHA-256 fingerprint and a date on call logs, voicemails, recordings and text screenshots, so the other side can check that a later copy is the same file. For US consumer lawyers and for lenders' recovery and legal teams in India.",
   "start_here": "https://actaseal.com/",
   "public_resources": [
+    {
+      "name": "call hasher",
+      "url": "https://actaseal.com/hasher/",
+      "purpose": "make a dated fingerprint list of call files in the browser, nothing is uploaded"
+    },
+    {
+      "name": "verify page",
+      "url": "https://actaseal.com/verify/",
+      "purpose": "check files against their fingerprint list, or a record with the offline verifier"
+    },
     {
       "name": "offline verifier",
       "url": "https://verify.actaseal.com",
@@ -18,16 +28,6 @@
       "name": "verifier source",
       "url": "https://github.com/actaseal/actaseal-verify",
       "purpose": "source code and conformance vectors"
-    },
-    {
-      "name": "docs",
-      "url": "https://actaseal.com/docs/",
-      "purpose": "quickstart and SDK usage"
-    },
-    {
-      "name": "limits",
-      "url": "https://actaseal.com/limits/",
-      "purpose": "what the product does not do"
     },
     {
       "name": "llms.txt",

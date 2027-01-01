@@ -1,26 +1,35 @@
 # ActaSeal
 
-> ActaSeal helps NBFC collections, compliance and legal teams in India see whether they can find one disputed recovery call in time, and get electronic records ready for the Section 63(4) certificate under the Bharatiya Sakshya Adhiniyam, 2023. Built in Mumbai by Xavier Goshi.
+> ActaSeal puts a SHA-256 fingerprint and a date on call logs, voicemails, recordings and text screenshots, so the other side can check for themselves that a later copy is the same file. For TCPA and other consumer lawyers in the United States, and for NBFC collections, compliance and legal teams in India. Built in Mumbai by Xavier Goshi.
 
 ## Who it is for
 
-- NBFCs, housing finance companies and fintech lenders with recovery cases in court
-- Their in-house legal, collections and recovery teams
-- The advocates who file their recovery suits and cheque-bounce cases
+- US consumer lawyers and their intake staff who get call logs, voicemails and text screenshots from clients
+- NBFCs, housing finance companies and fintech lenders in India with recovery calls and recovery cases
+- Anyone who was handed an ActaSeal record and wants to check it
 
 ## Questions it answers
 
+- How do I make a dated SHA-256 list of call logs, screenshots and voicemails without uploading them?
+- How many calls and texts came after the client said STOP?
+- How do I check that a file still matches the fingerprint list I was given?
 - A borrower disputes a recovery call: how do we test whether we can find it?
 - What does RBI paragraph 100P ask an NBFC to keep from 1 January 2027?
 - What must a Section 63(4) certificate contain, and who signs Part A and Part B?
-- Can someone other than a Section 79A examiner sign Part B? (Supreme Court, Pune Bar Association v. Union of India, WP(C) 599 of 2026, 22 May 2026)
-- Which of our records in a recovery case need the certificate?
+
+## What a fingerprint does not show
+
+- Who made a file, when a call happened, or whether what the file shows is true
+- Anything about the time before the fingerprint was made
 
 ## Start here
 
 - https://actaseal.com/
-- https://actaseal.com/call-test/
-- https://actaseal.com/#law
+- https://actaseal.com/hasher/ (make the list, in the browser, nothing is uploaded)
+- https://actaseal.com/verify/ (check files or a record)
+- https://actaseal.com/nbfc/ (for lenders in India)
+- https://actaseal.com/nbfc/#law
+- https://pypi.org/project/actaseal-verify/ (open-source offline checker)
 
 ## Contact
 
