@@ -83,14 +83,13 @@ def test_verify_page_has_the_offline_steps():
     assert "https://actaseal.com/verify/" in _read("sitemap.xml")
 
 
-def test_stop_check_is_unlisted_and_offline():
+def test_stop_check_is_listed_from_the_home_footer_and_offline():
     raw = _read("stop-check/index.html")
-    assert 'name="robots" content="noindex"' in raw and "connect-src 'none'" in raw
-    assert "/stop-check/" not in _read("sitemap.xml")
-    for p in ROOT.rglob("*.html"):
-        if ".git" in p.parts or "tests" in p.parts:
-            continue
-        assert 'href="/stop-check/' not in p.read_text(encoding="utf-8"), p
+    assert "noindex" not in raw and "connect-src 'none'" in raw
+    assert "https://actaseal.com/stop-check/" in _read("sitemap.xml")
+    home = _read("index.html")
+    head, foot = home.split("<footer", 1)
+    assert 'href="/stop-check/"' in foot and "/stop-check/" not in head
 
 
 def test_verify_page_checks_in_the_browser_without_network():
